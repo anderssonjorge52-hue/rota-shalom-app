@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rota Shalom</title>
+<meta name="theme-color" content="#0038b8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jogo de viagem leve e caloroso, frases curtas, sempre comemorando o progresso.
+   IDEA: um passaporte de viagem: cada episódio é um carimbo, a temporada é o roteiro.
+   PICTURE: o roteiro de carimbos no início; no jogo, o balão de fala com o hebraico grande.
+   COLOUR and TYPE: azul de Israel #0038b8 dominante, céu claro de apoio, laranja de Jaffa como acento; Rubik (latim + hebraico).
+   LAYOUT: coluna de celular até 480px, barra de status no topo, navegação embaixo. */
+:root{color-scheme:light dark;
+  --blue:#0038b8;--blue2:light-dark(#2f5fe0,#6f95ff);--sky:light-dark(#eaf1ff,#0f2257);
+  --orange:#ff7a1a;--bg:light-dark(#ffffff,#061238);--card:light-dark(#f3f6fd,#0d1d4d);
+  --ink:light-dark(#0b1533,#eef2ff);--muted:light-dark(#53607f,#a8b4d6);--line:light-dark(#d9e1f3,#22356f);
+  --ok:#15a34a;--bad:#e1314f;--gold:#f5b301}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;font-size:16px}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{flex:1;padding:12px 16px 96px}
+.he{font-family:Rubik,"Arial Hebrew",sans-serif;direction:rtl;unicode-bidi:isolate}
+.tr{color:var(--muted);font-style:italic}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px;text-wrap:balance}
+h2{font-size:20px;margin:20px 0 10px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+/* barra de status */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.grow{flex:1}
+.ring{width:38px;height:38px}
+.demo{background:var(--orange);color:#fff;font-size:12px;text-align:center;padding:4px 8px}
+/* botões */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 0 #001f6b;transition:transform .08s}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #001f6b}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.orange{background:var(--orange);box-shadow:0 4px 0 #b84f00}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 #0b6b2f}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.link{background:none;border:0;color:var(--blue2);text-decoration:underline;padding:10px;min-height:44px}
+.icon{width:44px;height:44px;display:inline-grid;place-items:center;border:0;border-radius:12px;background:var(--card)}
+.icon svg{width:22px;height:22px}
+.row{display:flex;gap:10px;align-items:center}
+.stack{display:grid;gap:10px}
+.card{background:var(--card);border-radius:20px;padding:16px}
+.field{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.field:focus{outline:none;border-color:var(--blue2)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+/* temporada */
+.season{background:var(--blue);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden}
+.season h1{color:#fff;font-size:24px}
+.season .bar{background:rgba(255,255,255,.25)}
+.season .btn{background:#fff;color:var(--blue);box-shadow:0 4px 0 rgba(0,0,0,.25);margin-top:14px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+.route{position:relative;display:grid;gap:6px;margin:18px 0 6px;padding:6px 0}
+.route::before{content:"";position:absolute;left:44px;top:40px;bottom:40px;border-left:3px dashed var(--line)}
+.stop{position:relative;display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px;text-align:start;width:100%;border-radius:18px}
+.stop:active{background:var(--card)}
+.stamp{flex:none;width:76px;height:76px}
+.stop .t{font-weight:700;line-height:1.2}
+.stop .s{font-size:13px;color:var(--muted)}
+.stop.locked{opacity:.55}
+.stop.current .stamp{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+/* módulos */
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mod{display:grid;gap:4px;justify-items:start;text-align:start;border:0;border-radius:20px;padding:14px;background:var(--card);min-height:104px}
+.mod svg{width:28px;height:28px;color:var(--blue2)}
+.mod b{font-size:16px}
+.mod span{font-size:13px;color:var(--muted)}
+/* navegação */
+nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav.bottom button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;padding:6px;min-height:52px;color:var(--muted);border-radius:12px}
+nav.bottom button.on{color:var(--blue2);background:var(--sky)}
+nav.bottom svg{width:24px;height:24px}
+/* jogador */
+.player{display:flex;flex-direction:column;min-height:100dvh}
+.ptop{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.ptop .bar{flex:1;height:14px}
+.combo{font-weight:800;color:var(--orange);min-width:44px;text-align:end}
+.pbody{flex:1;padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.pfoot{padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.pfoot.good{background:light-dark(#e6f7ec,#0b3320)}
+.pfoot.bad{background:light-dark(#fde8ec,#3a0f1a)}
+.fb{font-weight:800;margin-bottom:8px}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.scene{background:var(--sky);border-radius:20px;padding:20px;font-size:18px;line-height:1.45}
+.scene .place{display:block;font-size:13px;font-weight:700;color:var(--blue2);margin-bottom:6px}
+.who{display:flex;align-items:flex-end;gap:10px}
+.avatar{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
+.bubble{position:relative;background:var(--card);border-radius:20px 20px 20px 6px;padding:14px 16px;flex:1}
+.bubble .he{font-size:30px;font-weight:700;line-height:1.3}
+.bubble .pt{margin-top:4px}
+.big{font-size:42px;font-weight:700;text-align:center;line-height:1.25;padding:12px 0}
+.audio{display:flex;gap:8px;justify-content:center}
+.opts{display:grid;gap:10px}
+.opt{display:grid;gap:2px;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;min-height:56px;font-size:17px}
+.opt .he{font-size:24px;font-weight:700;text-align:right}
+.opt.right{border-color:var(--ok);background:light-dark(#e6f7ec,#0b3320)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fde8ec,#3a0f1a);animation:shake .3s}
+.opt.dim{opacity:.5}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.zone{min-height:72px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;direction:rtl;align-items:center}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl}
+.tile{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:12px;padding:8px 14px;font-size:24px;font-weight:700;min-height:52px}
+.tile.used{visibility:hidden}
+.suffix{font-size:18px;font-weight:700;color:var(--muted);direction:ltr}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mbtn{border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);border-radius:14px;min-height:60px;padding:8px;font-size:16px}
+.mbtn .he{font-size:22px;font-weight:700;display:block}
+.mbtn.sel{border-color:var(--blue2);background:var(--sky)}
+.mbtn.done{border-color:var(--ok);color:var(--ok);opacity:.5;pointer-events:none}
+.mbtn.wrong{border-color:var(--bad);animation:shake .3s}
+.tip{border:2px dashed var(--orange);border-radius:20px;padding:16px}
+.tip b{color:var(--orange)}
+/* fim */
+.end{text-align:center;display:grid;gap:14px;padding:24px 16px}
+.stars{display:flex;justify-content:center;gap:8px}
+.stars svg{width:56px;height:56px}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats3 div{background:var(--card);border-radius:16px;padding:12px 6px}
+.stats3 b{display:block;font-size:22px}
+/* alfabeto */
+.letters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lt{border:0;border-radius:16px;background:var(--card);padding:10px 4px;display:grid;justify-items:center;gap:2px;min-height:88px;position:relative}
+.lt .he{font-size:34px;font-weight:700;line-height:1.1}
+.lt span{font-size:12px;color:var(--muted)}
+.lt.seen{background:var(--sky);box-shadow:inset 0 0 0 2px var(--blue2)}
+.dots{display:flex;gap:2px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--orange)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,10,35,.55);display:grid;align-items:end;z-index:20}
+.sheet{background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:480px;width:100%;margin:0 auto;display:grid;gap:12px;max-height:90dvh;overflow:auto}
+.hero-letter{font-size:96px;font-weight:800;text-align:center;line-height:1;color:var(--blue2)}
+/* laboratório */
+.lab-out{background:var(--blue);color:#fff;border-radius:24px;padding:18px;text-align:center}
+.lab-out .he{font-size:88px;font-weight:800;line-height:1.1}
+.pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pk{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-width:56px;min-height:56px;font-size:26px;font-weight:700;display:grid;place-items:center;padding:4px 8px}
+.pk small{font-size:11px;color:var(--muted);font-weight:500}
+.pk.on{border-color:var(--orange);background:light-dark(#fff1e6,#3a2108)}
+/* frases */
+.ph{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ph .he{font-size:22px;font-weight:700}
+.ph .body{flex:1;display:grid}
+.star{border:0;background:none;width:44px;height:44px;display:grid;place-items:center}
+.star svg{width:24px;height:24px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:var(--card);min-height:40px;font-weight:500}
+.tabs button.on{background:var(--blue);color:#fff}
+/* conquistas */
+.ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ac{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:6px}
+.ac svg{width:40px;height:40px}
+.ac.off{opacity:.45;filter:grayscale(1)}
+.ac b{line-height:1.2}
+.lg{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px}
+.lg.me{background:var(--sky)}
+.lg .n{width:28px;font-weight:800;text-align:center}
+/* toast e confete */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:500;font-size:14px;z-index:40;width:max-content;max-width:min(360px,90vw);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:drop .3s}
+@keyframes drop{from{transform:translate(-50%,20px);opacity:0}}
+.xpfly{position:fixed;font-weight:800;color:var(--orange);font-size:22px;z-index:41;pointer-events:none;animation:fly 1s forwards}
+@keyframes fly{to{transform:translateY(-60px);opacity:0}}
+.conf{position:fixed;top:-10px;width:10px;height:14px;z-index:39;pointer-events:none;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+{
+const CONFIG = {"demo": false, "url": "https://pmvfplegxxmaquxodjfd.supabase.co", "key": "sb_publishable_M_qAo_O9J0ANMVqqatT7tw_KLjyM2RD", "checkout": "", "audio": "https://pmvfplegxxmaquxodjfd.supabase.co/storage/v1/object/public/audio/"};
+const CONTENT = {"letters": [{"id": "alef", "he": "א", "name": "Álef", "sound": "muda", "tr": "—", "tip": "Sozinha não tem som: ela segura a vogal. Pense num boneco de braços abertos esperando a vogal chegar.", "ex": {"he": "אַבָּא", "tr": "abá", "pt": "pai"}}, {"id": "bet", "he": "ב", "name": "Bet / Vet", "sound": "b / v", "tr": "b, v", "tip": "Parece uma casa com a porta aberta. E casa em hebraico é báyit. Com pontinho no meio (בּ) é B; sem pontinho é V.", "ex": {"he": "בַּיִת", "tr": "báyit", "pt": "casa"}}, {"id": "gimel", "he": "ג", "name": "Guímel", "sound": "g (de gato)", "tr": "g", "tip": "Parece alguém dando um passo. G de guia, que te leva pela rua.", "ex": {"he": "גָּמָל", "tr": "gamál", "pt": "camelo"}}, {"id": "dalet", "he": "ד", "name": "Dálet", "sound": "d", "tr": "d", "tip": "Parece o batente de uma porta. E porta é délet. Dálet, délet.", "ex": {"he": "דֶּלֶת", "tr": "délet", "pt": "porta"}}, {"id": "he", "he": "ה", "name": "Hê", "sound": "h aspirado", "tr": "h", "tip": "Uma janela com uma fresta: o ar escapa fazendo hhh, como quem embaça um vidro.", "ex": {"he": "הַר", "tr": "har", "pt": "montanha"}}, {"id": "vav", "he": "ו", "name": "Vav", "sound": "v (ou vogal o/u)", "tr": "v", "tip": "Um gancho reto. Vav quer dizer gancho. Às vezes vira vogal: וֹ é O e וּ é U.", "ex": {"he": "וֶרֶד", "tr": "véred", "pt": "rosa (flor)"}}, {"id": "zayin", "he": "ז", "name": "Záyin", "sound": "z", "tr": "z", "tip": "Um traço com um chapeuzinho. Z de zumbido.", "ex": {"he": "זְמַן", "tr": "zman", "pt": "tempo"}}, {"id": "het", "he": "ח", "name": "Khet", "sound": "kh (rr arranhado)", "tr": "kh", "tip": "Um portão fechado. O som sai arranhando a garganta, parecido com o RR carioca forte.", "ex": {"he": "חַלָּה", "tr": "khalá", "pt": "pão trançado de Shabat"}}, {"id": "tet", "he": "ט", "name": "Tet", "sound": "t", "tr": "t", "tip": "Uma cestinha fechada em cima. T de tampa.", "ex": {"he": "טוֹב", "tr": "tov", "pt": "bom"}}, {"id": "yud", "he": "י", "name": "Yud", "sound": "i / y", "tr": "y", "tip": "A menor letra do alfabeto: um pinguinho. Som de I.", "ex": {"he": "יָם", "tr": "yam", "pt": "mar"}}, {"id": "kaf", "he": "כ", "final": "ך", "name": "Kaf / Khaf", "sound": "k / kh", "tr": "k, kh", "tip": "Parece uma xícara deitada. Com pontinho (כּ) é K; sem pontinho é KH. No fim da palavra vira ך.", "ex": {"he": "כֵּן", "tr": "ken", "pt": "sim"}}, {"id": "lamed", "he": "ל", "name": "Lámed", "sound": "l", "tr": "l", "tip": "A única letra que sobe acima da linha. L de lá em cima.", "ex": {"he": "לֹא", "tr": "lo", "pt": "não"}}, {"id": "mem", "he": "מ", "final": "ם", "name": "Mem", "sound": "m", "tr": "m", "tip": "Lembra uma onda. E água é máyim. No fim da palavra ela fecha: ם.", "ex": {"he": "מַיִם", "tr": "máyim", "pt": "água"}}, {"id": "nun", "he": "נ", "final": "ן", "name": "Nun", "sound": "n", "tr": "n", "tip": "Um N curvadinho, sentado. No fim da palavra estica a perna: ן.", "ex": {"he": "נֵר", "tr": "ner", "pt": "vela"}}, {"id": "samekh", "he": "ס", "name": "Sámekh", "sound": "s", "tr": "s", "tip": "Um círculo. S de sol.", "ex": {"he": "סוּס", "tr": "sus", "pt": "cavalo"}}, {"id": "ayin", "he": "ע", "name": "Áyin", "sound": "muda", "tr": "—", "tip": "Parece dois olhinhos. Áyin quer dizer olho. Hoje quase não tem som.", "ex": {"he": "עִיר", "tr": "ir", "pt": "cidade"}}, {"id": "pe", "he": "פ", "final": "ף", "name": "Pê / Fê", "sound": "p / f", "tr": "p, f", "tip": "Uma boca com a língua dentro. Pê quer dizer boca. Com pontinho (פּ) é P; sem é F.", "ex": {"he": "פֶּה", "tr": "pe", "pt": "boca"}}, {"id": "tsadi", "he": "צ", "final": "ץ", "name": "Tsádi", "sound": "ts", "tr": "ts", "tip": "Som de TS, como em tsunami.", "ex": {"he": "צִפּוֹר", "tr": "tsipór", "pt": "pássaro"}}, {"id": "kuf", "he": "ק", "name": "Kuf", "sound": "k", "tr": "k", "tip": "A perninha desce abaixo da linha. K de café, e café é kafé!", "ex": {"he": "קָפֶה", "tr": "kafé", "pt": "café"}}, {"id": "resh", "he": "ר", "name": "Resh", "sound": "r", "tr": "r", "tip": "Parece uma cabeça de perfil. Cabeça é rosh. O R é arranhado, como em francês.", "ex": {"he": "רֹאשׁ", "tr": "rosh", "pt": "cabeça"}}, {"id": "shin", "he": "ש", "name": "Shin / Sin", "sound": "sh / s", "tr": "sh, s", "tip": "Três chamas. Ponto à direita (שׁ) é SH, de shalom. Ponto à esquerda (שׂ) é S.", "ex": {"he": "שָׁלוֹם", "tr": "shalóm", "pt": "paz, olá"}}, {"id": "tav", "he": "ת", "name": "Tav", "sound": "t", "tr": "t", "tip": "A última letra. T de tchau, fim do alfabeto! Também é o T de todá.", "ex": {"he": "תּוֹדָה", "tr": "todá", "pt": "obrigado(a)"}}], "lab": {"consonants": [{"he": "בּ", "tr": "b"}, {"he": "מ", "tr": "m"}, {"he": "ל", "tr": "l"}, {"he": "שׁ", "tr": "sh"}, {"he": "תּ", "tr": "t"}, {"he": "נ", "tr": "n"}, {"he": "ד", "tr": "d"}, {"he": "ר", "tr": "r"}, {"he": "ה", "tr": "h"}, {"he": "כּ", "tr": "k"}], "vowels": [{"mark": "ַ", "tr": "a", "name": "Patakh (traço)"}, {"mark": "ֶ", "tr": "e", "name": "Segol (3 pontos)"}, {"mark": "ִ", "tr": "i", "name": "Khirik (ponto embaixo)"}, {"mark": "ֹ", "tr": "o", "name": "Kholam (ponto em cima)"}, {"mark": "ֻ", "tr": "u", "name": "Kubuts (3 pontos inclinados)"}], "challenges": [{"c": "שׁ", "v": "a", "hint": "o começo de shalom"}, {"c": "תּ", "v": "o", "hint": "o começo de todá"}, {"c": "מ", "v": "a", "hint": "o começo de máyim (água)"}, {"c": "ל", "v": "o", "hint": "lo = não"}, {"c": "כּ", "v": "e", "hint": "o começo de ken (sim)"}, {"c": "בּ", "v": "o", "hint": "o começo de bóker (manhã)"}]}, "episodes": [{"id": "ep1", "position": 1, "title": "Shalom, Israel!", "subtitle": "Chegada no aeroporto", "place": "Aeroporto Ben Gurion", "icon": "✈️", "is_free": true, "steps": [{"type": "scene", "text": "Você acabou de pousar em Israel. No portão de desembarque, uma moça segura uma plaquinha com o seu nome. É a Noa, sua anfitriã."}, {"type": "line", "who": "Noa", "he": "שלום!", "tr": "shalóm!", "pt": "Olá!"}, {"type": "tip", "title": "Shalom", "text": "Shalom quer dizer paz, e serve para olá e para tchau. É a palavra mais famosa do hebraico."}, {"type": "choice", "prompt": "O que a Noa disse?", "he": "שלום", "tr": "shalóm", "options": ["Obrigado", "Olá", "Desculpe", "Sim"], "answer": 1}, {"type": "line", "who": "Noa", "he": {"m": "ברוך הבא לישראל!", "f": "ברוכה הבאה לישראל!"}, "tr": {"m": "barúkh ha-bá le-Israél!", "f": "brukhá ha-baá le-Israél!"}, "pt": "Bem-vindo(a) a Israel!"}, {"type": "reply", "prompt": "Agradeça à Noa", "options": [{"he": "תודה!", "tr": "todá!", "pt": "Obrigado(a)!"}, {"he": "לא", "tr": "lo", "pt": "Não"}, {"he": "סליחה", "tr": "slikhá", "pt": "Desculpe"}], "answer": 0}, {"type": "line", "who": "Noa", "he": "אני נועה. מה השם שלך?", "tr": {"m": "aní Noá. ma ha-shém shelkhá?", "f": "aní Noá. ma ha-shém shelákh?"}, "pt": "Eu sou a Noa. Qual é o seu nome?"}, {"type": "build", "prompt": "Responda: meu nome é…", "pt": "Meu nome é {nome}", "answer": ["השם", "שלי"], "extra": ["תודה", "כן"], "tr": "ha-shém shelí {nome}", "suffix": "{nome}"}, {"type": "line", "who": "Noa", "he": "נעים מאוד!", "tr": "naím meód!", "pt": "Muito prazer!"}, {"type": "listen", "prompt": "Ouça e escolha o significado", "he": "נעים מאוד", "tr": "naím meód", "options": ["Muito prazer", "Bom dia", "Até logo"], "answer": 0}, {"type": "line", "who": "Noa", "he": "מה נשמע?", "tr": "ma nishmá?", "pt": "Tudo bem?"}, {"type": "reply", "prompt": "Diga que está tudo bem", "options": [{"he": "הכול טוב!", "tr": "ha-kól tov!", "pt": "Tudo bem!"}, {"he": "שלום", "tr": "shalóm", "pt": "Olá"}, {"he": "לא", "tr": "lo", "pt": "Não"}], "answer": 0}, {"type": "match", "prompt": "Ligue os pares", "pairs": [{"he": "כן", "tr": "ken", "pt": "sim"}, {"he": "לא", "tr": "lo", "pt": "não"}, {"he": "תודה", "tr": "todá", "pt": "obrigado(a)"}, {"he": "סליחה", "tr": "slikhá", "pt": "desculpe"}]}, {"type": "scene", "text": "A Noa pega uma das suas malas e sorri. Lá fora, o sol de Tel Aviv está esperando."}]}, {"id": "ep2", "position": 2, "title": "Um café, por favor", "subtitle": "Pedindo no café da esquina", "place": "Café em Tel Aviv", "icon": "☕", "is_free": false, "steps": []}, {"id": "ep3", "position": 3, "title": "Barulho bom no mercado", "subtitle": "Números e frutas no shuk", "place": "Mercado de rua", "icon": "🍊", "is_free": false, "steps": []}, {"id": "ep4", "position": 4, "title": "Onde fica?", "subtitle": "Se virando na rua", "place": "Centro da cidade", "icon": "🚌", "is_free": false, "steps": []}, {"id": "ep5", "position": 5, "title": "Pôr do sol na praia", "subtitle": "Descrevendo o que você vê", "place": "Praia de Tel Aviv", "icon": "🌅", "is_free": false, "steps": []}, {"id": "ep6", "position": 6, "title": "Jantar de sexta", "subtitle": "Shabat com a família da Noa", "place": "Casa da família da Noa", "icon": "🕯️", "is_free": false, "steps": []}, {"id": "ep7", "position": 7, "title": "Pedras antigas", "subtitle": "Passeio em Jerusalém", "place": "Jerusalém", "icon": "🏛️", "is_free": false, "steps": []}, {"id": "ep8", "position": 8, "title": "Até a próxima", "subtitle": "Despedida no aeroporto", "place": "Aeroporto Ben Gurion", "icon": "💙", "is_free": false, "steps": []}], "phrases": [{"id": "p1", "cat": "Essenciais", "he": "שלום", "tr": "shalóm", "pt": "olá / paz / tchau"}, {"id": "p2", "cat": "Essenciais", "he": "תודה", "tr": "todá", "pt": "obrigado(a)"}, {"id": "p3", "cat": "Essenciais", "he": "תודה רבה", "tr": "todá rabá", "pt": "muito obrigado(a)"}, {"id": "p4", "cat": "Essenciais", "he": "בבקשה", "tr": "bevakashá", "pt": "por favor / aqui está"}, {"id": "p5", "cat": "Essenciais", "he": "סליחה", "tr": "slikhá", "pt": "desculpe / com licença"}, {"id": "p6", "cat": "Essenciais", "he": "כן", "tr": "ken", "pt": "sim"}, {"id": "p7", "cat": "Essenciais", "he": "לא", "tr": "lo", "pt": "não"}, {"id": "p8", "cat": "Conhecendo pessoas", "he": "מה נשמע?", "tr": "ma nishmá?", "pt": "tudo bem?"}, {"id": "p9", "cat": "Conhecendo pessoas", "he": "הכול טוב", "tr": "ha-kól tov", "pt": "tudo bem"}, {"id": "p10", "cat": "Conhecendo pessoas", "he": "השם שלי…", "tr": "ha-shém shelí…", "pt": "meu nome é…"}, {"id": "p11", "cat": "Conhecendo pessoas", "he": "נעים מאוד", "tr": "naím meód", "pt": "muito prazer"}, {"id": "p12", "cat": "Conhecendo pessoas", "he": "אני מברזיל", "tr": "aní mi-Brazíl", "pt": "eu sou do Brasil"}, {"id": "p13", "cat": "Café e mercado", "he": "בוקר טוב", "tr": "bóker tov", "pt": "bom dia"}, {"id": "p14", "cat": "Café e mercado", "he": {"m": "אני רוצה קפה", "f": "אני רוצה קפה"}, "tr": {"m": "aní rotsé kafé", "f": "aní rotsá kafé"}, "pt": "eu quero um café"}, {"id": "p15", "cat": "Café e mercado", "he": "כמה זה עולה?", "tr": "kamá ze olé?", "pt": "quanto custa?"}, {"id": "p16", "cat": "Café e mercado", "he": "עם חלב", "tr": "im khaláv", "pt": "com leite"}, {"id": "p17", "cat": "Na rua", "he": "איפה השירותים?", "tr": "eifó ha-sherutím?", "pt": "onde fica o banheiro?"}, {"id": "p18", "cat": "Na rua", "he": "איפה התחנה?", "tr": "eifó ha-takhaná?", "pt": "onde fica o ponto/estação?"}, {"id": "p19", "cat": "Na rua", "he": "ישר, ימינה, שמאלה", "tr": "yashár, yeminá, smolá", "pt": "reto, à direita, à esquerda"}, {"id": "p20", "cat": "Na rua", "he": {"m": "אני לא מבין", "f": "אני לא מבינה"}, "tr": {"m": "aní lo mevín", "f": "aní lo meviná"}, "pt": "eu não entendo"}, {"id": "p21", "cat": "Na rua", "he": "לאט, בבקשה", "tr": "le-át, bevakashá", "pt": "devagar, por favor"}, {"id": "p22", "cat": "Na rua", "he": "עוד פעם", "tr": "od páam", "pt": "mais uma vez"}, {"id": "p23", "cat": "À mesa", "he": "שבת שלום", "tr": "shabát shalóm", "pt": "bom Shabat"}, {"id": "p24", "cat": "À mesa", "he": "בתיאבון", "tr": "be-teavón", "pt": "bom apetite"}, {"id": "p25", "cat": "À mesa", "he": "לחיים", "tr": "lekhaím", "pt": "saúde! (brinde)"}, {"id": "p26", "cat": "À mesa", "he": "טעים מאוד", "tr": "taím meód", "pt": "muito gostoso"}, {"id": "p27", "cat": "Despedidas", "he": "להתראות", "tr": "lehitraót", "pt": "até logo"}, {"id": "p28", "cat": "Despedidas", "he": "נסיעה טובה", "tr": "nesiá tová", "pt": "boa viagem"}, {"id": "p29", "cat": "Despedidas", "he": "תודה על הכול", "tr": "todá al ha-kól", "pt": "obrigado(a) por tudo"}]};
+
+/* ---------- utilidades ---------- */
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => new Date().toLocaleDateString('en-CA', {timeZone:'America/Sao_Paulo'});
+const dayBefore = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0,10); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const g = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[S.profile.gender_form] ?? v.m) : v;
+const fill = s => String(s ?? '').replaceAll('{nome}', S.profile.display_name || 'você');
+const T = v => esc(fill(g(v)));
+
+const I = {
+  flame:'<svg viewBox="0 0 24 24"><path fill="#ff7a1a" d="M12 2s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s0 3 2 4c0-5 2-10 2-10z"/><path fill="#ffd166" d="M12 13s3 2 3 5a3 3 0 0 1-6 0c0-2 3-5 3-5z"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  close:'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  alef:'<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor" font-family="Rubik,sans-serif">א</text></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>',
+  crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>'
+};
+const COLORS = {Noa:'#ff7a1a',Avi:'#0038b8',Sara:'#c2185b',Itai:'#00897b',Rina:'#7b5cd6',Yossi:'#6d4c41'};
+
+/* ---------- estado ---------- */
+const DEFAULT_PROFILE = {display_name:'',gender_form:'f',goal:'',daily_goal_xp:50,xp:0,streak_current:0,streak_best:0,last_active_date:null,onboarded:false,stats:{}};
+const S = {profile:{...DEFAULT_PROFILE}, prog:{eps:{},letters:{},review:{},favs:[],ach:[],todayXp:0,todayDate:today()}, access:true, settings:{sfx:true}, epCache:{}};
+try { Object.assign(S.settings, JSON.parse(localStorage.getItem('rs_settings') || '{}')); } catch (e) {}
+const saveSettings = () => { try { localStorage.setItem('rs_settings', JSON.stringify(S.settings)); } catch (e) {} };
+function rollDay(){ if (S.prog.todayDate !== today()) { S.prog.todayDate = today(); S.prog.todayXp = 0; } }
+
+/* níveis */
+const levelStart = n => 50 * n * (n - 1);
+const levelOf = xp => { let n = 1; while (xp >= levelStart(n + 1)) n++; return n; };
+const TITLES = [[1,'Turista'],[2,'Mochileiro'],[3,'Viajante'],[5,'Explorador'],[7,'Quase local'],[10,'Morador'],[15,'Sabra']];
+const titleOf = n => TITLES.filter(t => t[0] <= n).pop()[1];
+
+/* conquistas */
+const ACH = [
+  {id:'first_ep', t:'Primeiro carimbo', d:'Conclua o primeiro episódio', ok:()=>doneCount()>=1},
+  {id:'perfect', t:'Sem tropeços', d:'Ganhe 3 estrelas em um episódio', ok:()=>Object.values(S.prog.eps).some(e=>e.stars===3)},
+  {id:'season1', t:'Passaporte completo', d:'Conclua os 8 episódios da temporada', ok:()=>doneCount()>=CONTENT.episodes.length},
+  {id:'letters11', t:'Meio alfabeto', d:'Conheça 11 letras', ok:()=>Object.keys(S.prog.letters).length>=11},
+  {id:'letters22', t:'Álef-Bet completo', d:'Conheça as 22 letras', ok:()=>Object.keys(S.prog.letters).length>=22},
+  {id:'streak3', t:'Três dias seguidos', d:'Estude 3 dias em sequência', ok:()=>S.profile.streak_best>=3},
+  {id:'streak7', t:'Uma semana em Israel', d:'Estude 7 dias em sequência', ok:()=>S.profile.streak_best>=7},
+  {id:'xp500', t:'500 XP', d:'Junte 500 pontos de experiência', ok:()=>S.profile.xp>=500},
+  {id:'xp1500', t:'1.500 XP', d:'Junte 1.500 pontos de experiência', ok:()=>S.profile.xp>=1500},
+  {id:'lab10', t:'Montador de sílabas', d:'Monte 10 sílabas no laboratório', ok:()=>(S.profile.stats?.lab||0)>=10},
+  {id:'fav5', t:'Colecionador de frases', d:'Salve 5 frases favoritas', ok:()=>S.prog.favs.length>=5},
+  {id:'review', t:'Revisão em dia', d:'Acerte um item na revisão', ok:()=>!!S.profile.stats?.reviewed}
+];
+const doneCount = () => CONTENT.episodes.filter(e => (S.prog.eps[e.id]?.stars || 0) > 0).length;
+
+/* ---------- armazenamento ---------- */
+function localAward(n){
+  const p = S.profile, t = today(); rollDay();
+  if (n <= 0) return;
+  if (p.last_active_date !== t) { p.streak_current = p.last_active_date === dayBefore(t) ? p.streak_current + 1 : 1; p.last_active_date = t; }
+  p.xp += n; p.streak_best = Math.max(p.streak_best, p.streak_current); S.prog.todayXp += n;
+}
+
+const Local = {
+  key:'rota_shalom_demo_v1',
+  save(){ try { localStorage.setItem(this.key, JSON.stringify({profile:S.profile, prog:S.prog})); } catch (e) {} },
+  async load(){
+    try { const d = JSON.parse(localStorage.getItem(this.key) || 'null'); if (d) { S.profile = {...DEFAULT_PROFILE, ...d.profile}; Object.assign(S.prog, d.prog); } } catch (e) {}
+    S.access = true; rollDay();
+  },
+  async award(n){ localAward(n); this.save(); },
+  async saveProfile(patch){ Object.assign(S.profile, patch); this.save(); },
+  async saveEpisode(id, rec){ S.prog.eps[id] = rec; this.save(); },
+  async saveLetter(id, s){ S.prog.letters[id] = s; this.save(); },
+  async addReview(k, p){ S.prog.review[k] = p; this.save(); },
+  async removeReview(k){ delete S.prog.review[k]; this.save(); },
+  async setFav(id, on){ S.prog.favs = on ? [...new Set([...S.prog.favs, id])] : S.prog.favs.filter(x => x !== id); this.save(); },
+  async addAch(id){ if (!S.prog.ach.includes(id)) S.prog.ach.push(id); this.save(); },
+  async getEpisode(id){ return CONTENT.episodes.find(e => e.id === id); },
+  async league(){ return [{display_name:S.profile.display_name || 'Você', xp:S.profile.xp, is_me:true}]; },
+  async reset(){ try { localStorage.removeItem(this.key); } catch (e) {} location.reload(); }
+};
+
+const Supa = {
+  url:CONFIG.url, key:CONFIG.key, sess:null, q:Promise.resolve(),
+  loadSess(){ try { this.sess = JSON.parse(localStorage.getItem('rs_sess') || 'null'); } catch (e) {} },
+  saveSess(s){ if (s && !s.expires_at) s.expires_at = Math.floor(Date.now()/1000) + (s.expires_in || 3600); this.sess = s; try { s ? localStorage.setItem('rs_sess', JSON.stringify(s)) : localStorage.removeItem('rs_sess'); } catch (e) {} },
+  fromHash(){
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) { this.saveSess({access_token:h.get('access_token'), refresh_token:h.get('refresh_token'), expires_in:+h.get('expires_in') || 3600}); history.replaceState(null, '', location.pathname); }
+  },
+  uid(){ try { return JSON.parse(atob(this.sess.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub; } catch (e) { return null; } },
+  async auth(path, body){
+    const r = await fetch(this.url + '/auth/v1/' + path, {method:'POST', headers:{apikey:this.key, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if (!r.ok) { let m = ''; try { const j = await r.json(); m = j.msg || j.error_description || j.message || ''; } catch (e) {} throw new Error(m || ('Erro ' + r.status)); }
+    return r.status === 204 ? null : r.json();
+  },
+  async ensure(){
+    if (this.sess && this.sess.expires_at - 60 < Date.now()/1000) {
+      try { this.saveSess(await this.auth('token?grant_type=refresh_token', {refresh_token:this.sess.refresh_token})); }
+      catch (e) { this.saveSess(null); throw new Error('sessao'); }
+    }
+  },
+  async req(path, opt = {}){
+    await this.ensure();
+    const r = await fetch(this.url + path, {...opt, headers:{apikey:this.key, Authorization:'Bearer ' + (this.sess?.access_token || this.key), 'Content-Type':'application/json', ...(opt.headers || {})}});
+    const tx = await r.text();
+    if (!r.ok) { if (r.status === 401) { this.saveSess(null); throw new Error('sessao'); } throw new Error(tx || ('Erro ' + r.status)); }
+    return tx ? JSON.parse(tx) : null;
+  },
+  rpc(fn, args = {}){ return this.req('/rest/v1/rpc/' + fn, {method:'POST', body:JSON.stringify(args)}); },
+  later(fn){ this.q = this.q.then(fn).catch(e => console.warn(e)); return this.q; },
+  sendOtp(email){ return this.auth('otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {email, create_user:true}); },
+  async verify(email, token){ this.saveSess(await this.auth('verify', {type:'email', email, token})); },
+  async load(){
+    const [prof, eps, lets, rev, favs, ach, tx, acc] = await Promise.all([
+      this.req('/rest/v1/profiles?select=*'),
+      this.req('/rest/v1/episode_progress?select=episode_id,stars,best_score,attempts'),
+      this.req('/rest/v1/letters_seen?select=letter_id,strength'),
+      this.req('/rest/v1/review_items?select=item_key,payload'),
+      this.req('/rest/v1/favorites?select=phrase_id'),
+      this.req('/rest/v1/user_achievements?select=achievement_id'),
+      this.rpc('today_xp'), this.rpc('has_access')
+    ]);
+    S.profile = {...DEFAULT_PROFILE, ...(prof[0] || {})}; S.profile.stats = S.profile.stats || {};
+    S.prog.eps = Object.fromEntries(eps.map(e => [e.episode_id, {stars:e.stars, best:e.best_score, attempts:e.attempts}]));
+    S.prog.letters = Object.fromEntries(lets.map(l => [l.letter_id, l.strength]));
+    S.prog.review = Object.fromEntries(rev.map(r => [r.item_key, r.payload]));
+    S.prog.favs = favs.map(f => f.phrase_id); S.prog.ach = ach.map(a => a.achievement_id);
+    S.prog.todayXp = tx || 0; S.prog.todayDate = today(); S.access = !!acc;
+  },
+  async refreshAccess(){ S.access = !!(await this.rpc('has_access')); },
+  award(n, src){ localAward(n); return this.later(async () => { const p = await this.rpc('award_xp', {p_amount:n, p_source:src || 'app'}); if (p) ['xp','streak_current','streak_best','last_active_date'].forEach(k => S.profile[k] = p[k]); }); },
+  saveProfile(patch){ Object.assign(S.profile, patch); return this.later(() => this.req('/rest/v1/profiles?id=eq.' + this.uid(), {method:'PATCH', body:JSON.stringify(patch), headers:{Prefer:'return=minimal'}})); },
+  saveEpisode(id, rec){ S.prog.eps[id] = rec; return this.later(() => this.req('/rest/v1/episode_progress', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), episode_id:id, stars:rec.stars, best_score:rec.best, attempts:rec.attempts, completed_at:new Date().toISOString(), updated_at:new Date().toISOString()})})); },
+  saveLetter(id, s){ S.prog.letters[id] = s; return this.later(() => this.req('/rest/v1/letters_seen', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), letter_id:id, strength:s, updated_at:new Date().toISOString()})})); },
+  addReview(k, p){ S.prog.review[k] = p; return this.later(() => this.req('/rest/v1/review_items', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), item_key:k, payload:p, updated_at:new Date().toISOString()})})); },
+  removeReview(k){ delete S.prog.review[k]; return this.later(() => this.req('/rest/v1/review_items?item_key=eq.' + encodeURIComponent(k), {method:'DELETE', headers:{Prefer:'return=minimal'}})); },
+  setFav(id, on){ S.prog.favs = on ? [...new Set([...S.prog.favs, id])] : S.prog.favs.filter(x => x !== id); return this.later(() => on ? this.req('/rest/v1/favorites', {method:'POST', headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), phrase_id:id})}) : this.req('/rest/v1/favorites?phrase_id=eq.' + encodeURIComponent(id), {method:'DELETE', headers:{Prefer:'return=minimal'}})); },
+  addAch(id){ if (!S.prog.ach.includes(id)) S.prog.ach.push(id); return this.later(() => this.req('/rest/v1/user_achievements', {method:'POST', headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), achievement_id:id})})); },
+  async getEpisode(id){
+    const local = CONTENT.episodes.find(e => e.id === id);
+    if (local?.steps?.length) return local;
+    if (S.epCache[id]) return S.epCache[id];
+    const e = await this.rpc('get_episode', {p_id:id});
+    if (e) S.epCache[id] = e;
+    return e;
+  },
+  league(){ return this.rpc('weekly_league'); },
+  async logout(){ this.saveSess(null); location.reload(); }
+};
+const Store = CONFIG.demo ? Local : Supa;
+
+/* ---------- som e voz ---------- */
+let actx = null;
+function beep(ok){
+  if (!S.settings.sfx) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [660, 990] : [220, 180];
+    notes.forEach((f, i) => { const o = actx.createOscillator(), gn = actx.createGain(); o.frequency.value = f; o.type = ok ? 'sine' : 'square'; gn.gain.setValueAtTime(.08, actx.currentTime + i*.09); gn.gain.exponentialRampToValueAtTime(.001, actx.currentTime + i*.09 + .18); o.connect(gn).connect(actx.destination); o.start(actx.currentTime + i*.09); o.stop(actx.currentTime + i*.09 + .2); });
+  } catch (e) {}
+}
+let heVoice = null, warnedVoice = false;
+const MALE = ['Avi','Itai','Yossi'];
+const voiceOf = who => who ? (MALE.includes(who) ? 'm' : 'f') : (S.profile.gender_form || 'f');
+const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const player = typeof Audio !== 'undefined' ? new Audio() : null;
+const pickVoice = () => { try { heVoice = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) {} };
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function tts(text, slow){
+  if (!('speechSynthesis' in window)) { if (!warnedVoice) { warnedVoice = true; toast('Sem áudio neste aparelho. Siga pela transliteração.'); } return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'he-IL'; if (heVoice) u.voice = heVoice; u.rate = slow ? .6 : .9;
+    speechSynthesis.speak(u);
+    if (!heVoice && !warnedVoice) { warnedVoice = true; setTimeout(() => { pickVoice(); if (!heVoice) toast('Este aparelho não tem voz em hebraico instalada. Siga pela transliteração.'); }, 900); }
+  } catch (e) {}
+}
+function speak(text, slow, voice){
+  text = fill(text); if (!text) return;
+  if (CONFIG.audio && player) {
+    const v = voice || voiceOf(), url = CONFIG.audio + v + '_' + fnv(v + '|' + text) + '.mp3';
+    let fell = false; const fallback = () => { if (!fell) { fell = true; tts(text, slow); } };
+    try {
+      player.pause(); player.onerror = fallback; player.src = url;
+      player.playbackRate = slow ? .7 : 1; if ('preservesPitch' in player) player.preservesPitch = true;
+      const pr = player.play(); if (pr) pr.catch(err => { if (err && err.name !== 'AbortError') fallback(); });
+      return;
+    } catch (e) { fallback(); return; }
+  }
+  tts(text, slow);
+}
+
+/* ---------- feedback visual ---------- */
+function toast(msg){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function xpFly(n, el){ const r = (el || app).getBoundingClientRect(); const d = document.createElement('div'); d.className = 'xpfly'; d.textContent = '+' + n + ' XP'; d.style.left = (r.left + r.width/2 - 30) + 'px'; d.style.top = (r.top + 10) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
+function confetti(){ const cs = ['#0038b8','#ff7a1a','#f5b301','#15a34a','#6f95ff']; for (let i = 0; i < 46; i++) { const c = document.createElement('i'); c.className = 'conf'; c.style.left = Math.random()*100 + 'vw'; c.style.background = cs[i % cs.length]; c.style.animationDelay = Math.random()*.4 + 's'; c.style.animationDuration = 1.3 + Math.random() + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 2600); } }
+async function award(n, src, el){ if (n > 0) xpFly(n, el); await Store.award(n, src); }
+function checkAch(){
+  const fresh = ACH.filter(a => !S.prog.ach.includes(a.id) && a.ok());
+  fresh.forEach((a, i) => { Store.addAch(a.id); setTimeout(() => toast('Conquista: ' + a.t), 300 + i*2700); });
+  return fresh;
+}
+
+/* ---------- peças de interface ---------- */
+function ring(){
+  const goal = S.profile.daily_goal_xp || 50, v = Math.min(1, S.prog.todayXp / goal), c = 2*Math.PI*15;
+  return `<svg class="ring" viewBox="0 0 38 38" aria-label="Meta do dia: ${S.prog.todayXp} de ${goal} XP"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="19" cy="19" r="15" fill="none" stroke="${v >= 1 ? 'var(--ok)' : 'var(--orange)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 19 19)"/>${v >= 1 ? '<path d="M13 19l4 4 8-8" stroke="var(--ok)" stroke-width="3" fill="none" stroke-linecap="round"/>' : ''}</svg>`;
+}
+function topbar(){
+  const lv = levelOf(S.profile.xp);
+  return `${CONFIG.demo ? '<div class="demo">Prévia: o progresso fica salvo só neste navegador</div>' : ''}
+  <div class="top"><span class="chip" title="Dias seguidos">${I.flame}${S.profile.streak_current || 0}</span>
+  <span class="chip" style="color:var(--blue2)">Nv ${lv} · ${S.profile.xp} XP</span><span class="grow"></span>${ring()}</div>`;
+}
+function nav(on){
+  const items = [['home','Início',I.home],['alphabet','Alfabeto',I.alef],['phrases','Frases',I.chat],['profile','Perfil',I.user]];
+  return `<nav class="bottom">${items.map(([v, l, ic]) => `<button data-act="go" data-arg="${v}" class="${on === v ? 'on' : ''}" aria-label="${l}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function stamp(ep, state){
+  const done = state === 'done', locked = state === 'locked' || state === 'paid';
+  const col = done ? 'var(--orange)' : locked ? 'var(--muted)' : 'var(--blue2)';
+  const stars = S.prog.eps[ep.id]?.stars || 0;
+  const rot = ((ep.position * 37) % 17) - 8;
+  return `<svg class="stamp" viewBox="0 0 80 80" style="transform:rotate(${rot}deg)"><circle cx="40" cy="40" r="36" fill="${done ? 'var(--sky)' : 'var(--bg)'}" stroke="${col}" stroke-width="3" ${locked ? 'stroke-dasharray="5 4"' : ''}/><circle cx="40" cy="40" r="29" fill="none" stroke="${col}" stroke-width="1.5"/>
+  ${state === 'paid' || state === 'locked' ? `<g transform="translate(28 26) scale(1)" color="${col}">${I.lock.replace('<svg','<svg width="24" height="24"')}</g>` : `<text x="40" y="47" text-anchor="middle" font-family="Rubik,sans-serif" font-size="22" font-weight="800" fill="${col}">${ep.position}</text>`}
+  ${done ? [0,1,2].map(i => `<path transform="translate(${22 + i*13} 54) scale(.5)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${i < stars ? 'var(--gold)' : 'var(--line)'}"/>`).join('') : ''}</svg>`;
+}
+function epState(i){
+  const ep = CONTENT.episodes[i];
+  if ((S.prog.eps[ep.id]?.stars || 0) > 0) return 'done';
+  if (!ep.is_free && !S.access) return 'paid';
+  if (i === 0 || (S.prog.eps[CONTENT.episodes[i-1].id]?.stars || 0) > 0) return 'open';
+  return 'locked';
+}
+
+/* ---------- telas ---------- */
+const V = {};
+let view = 'home';
+function render(v, arg){ view = v; window.scrollTo(0, 0); app.innerHTML = V[v](arg); }
+
+V.loading = () => `<main><p class="muted" style="margin-top:40vh;text-align:center">Carregando…</p></main>`;
+V.error = msg => `<main><h1>Algo deu errado</h1><p class="muted">${esc(msg)}</p><button class="btn" data-act="reload">Tentar de novo</button></main>`;
+
+/* login */
+let loginEmail = '';
+V.login = step => `<main style="padding-top:48px" class="stack">
+  <h1>Rota Shalom</h1><p class="muted">Hebraico em episódios: uma viagem a Israel, uma frase de cada vez.</p>
+  ${step === 'code' ? `
+  <div class="card stack"><b>Enviamos um código para ${esc(loginEmail)}</b><p class="small muted">Digite os 6 números do e-mail. Se preferir, toque no link do e-mail neste mesmo aparelho.</p>
+  <input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+  <button class="btn" data-act="verify">Entrar</button><button class="link" data-act="login">Usar outro e-mail</button></div>` : `
+  <div class="card stack"><label for="email"><b>Seu e-mail</b></label><p class="small muted">Use o mesmo e-mail da compra para liberar a temporada completa. O episódio 1 é grátis.</p>
+  <input class="field" id="email" type="email" autocomplete="email" placeholder="voce@email.com" value="${esc(loginEmail)}">
+  <button class="btn" data-act="sendotp">Receber código de acesso</button></div>`}
+</main>`;
+
+/* onboarding */
+let ob = {step:0};
+V.onboard = () => {
+  const s = ob.step, P = S.profile;
+  const dots = `<div class="row" style="justify-content:center;gap:6px;margin:8px 0 18px">${[0,1,2,3,4].map(i => `<i style="width:${i === s ? 22 : 8}px;height:8px;border-radius:9px;background:${i <= s ? 'var(--blue)' : 'var(--line)'}"></i>`).join('')}</div>`;
+  const choice = (key, val, label, sub) => `<button class="opt ${ob[key] === val ? 'right' : ''}" data-act="obset" data-arg="${key}|${val}"><b>${label}</b>${sub ? `<span class="small muted">${sub}</span>` : ''}</button>`;
+  let body = '';
+  if (s === 0) body = `<h1>Antes de embarcar, ligue o som</h1><p class="muted">Você vai ouvir cada frase em hebraico.</p>
+    <div class="lab-out" style="margin:16px 0"><div class="he">שָׁלוֹם</div><div>shalóm · olá, paz</div></div>
+    <button class="btn alt" data-act="say" data-arg="שָׁלוֹם">${I.speaker} Tocar de novo</button>
+    <p class="small muted">Aumente o volume e tire o celular do silencioso.</p><button class="btn" data-act="obnext">Estou ouvindo, continuar</button>`;
+  if (s === 1) body = `<h1>Como a Noa vai te chamar?</h1><p class="muted">Seu nome aparece nas cenas.</p>
+    <input class="field" id="obname" maxlength="24" placeholder="Seu nome ou apelido" value="${esc(ob.name ?? P.display_name)}"><div style="height:12px"></div><button class="btn" data-act="obname">Continuar</button>`;
+  if (s === 2) body = `<h1>Em hebraico, as frases mudam se quem fala é homem ou mulher</h1><p class="muted">Qual forma você quer aprender?</p>
+    <div class="opts">${choice('gender','f','Feminina','“aní rotsá” · eu quero')}${choice('gender','m','Masculina','“aní rotsé” · eu quero')}</div><div style="height:12px"></div><button class="btn" data-act="obnext" ${ob.gender ? '' : 'disabled'}>Continuar</button>`;
+  if (s === 3) body = `<h1>Por que você quer aprender hebraico?</h1>
+    <div class="opts">${choice('goal','viagem','Para viajar a Israel')}${choice('goal','biblia','Para entender palavras da Bíblia')}${choice('goal','familia','Por família ou amigos')}${choice('goal','curiosidade','Por curiosidade')}</div><div style="height:12px"></div><button class="btn" data-act="obnext" ${ob.goal ? '' : 'disabled'}>Continuar</button>`;
+  if (s === 4) body = `<h1>Qual a sua meta por dia?</h1>
+    <div class="opts">${choice('daily','30','Leve · 30 XP','uns 5 minutos')}${choice('daily','50','Firme · 50 XP','uns 10 minutos')}${choice('daily','100','Intensa · 100 XP','uns 15 minutos')}</div><div style="height:12px"></div><button class="btn orange" data-act="obdone" ${ob.daily ? '' : 'disabled'}>Começar a viagem</button>`;
+  return `<main>${dots}${body}</main>`;
+};
+
+/* início */
+V.home = () => {
+  const eps = CONTENT.episodes, done = doneCount();
+  const curIdx = eps.findIndex((e, i) => epState(i) === 'open');
+  const cur = eps[curIdx];
+  const nextPaid = eps.findIndex((e, i) => epState(i) === 'paid');
+  const revN = Object.keys(S.prog.review).length, letN = Object.keys(S.prog.letters).length;
+  const hello = S.profile.display_name ? `Shalom, ${esc(S.profile.display_name)}!` : 'Shalom!';
+  return `${topbar()}<main>
+  <p class="muted" style="margin:6px 0 10px">${hello} ${S.prog.todayXp >= S.profile.daily_goal_xp ? 'Meta de hoje cumprida.' : `Faltam ${Math.max(0, S.profile.daily_goal_xp - S.prog.todayXp)} XP para a meta de hoje.`}</p>
+  <section class="season"><span class="small" style="opacity:.85">Temporada 1 · ${done} de ${eps.length} carimbos</span>
+    <h1>Primeira viagem a Israel</h1><div class="bar"><i style="width:${done/eps.length*100}%"></i></div>
+    ${cur ? `<button class="btn" data-act="play" data-arg="${cur.id}">Jogar episódio ${cur.position}: ${esc(cur.title)}</button>`
+      : nextPaid >= 0 ? `<button class="btn" data-act="go" data-arg="paywall">${I.lock} Desbloquear a temporada</button>`
+      : `<p style="margin-top:12px">Temporada completa! Refaça episódios para ganhar mais estrelas.</p>`}
+  </section>
+  <div class="route">${eps.map((e, i) => { const st = epState(i); return `<button class="stop ${st === 'locked' || st === 'paid' ? 'locked' : ''} ${i === curIdx ? 'current' : ''}" data-act="stop" data-arg="${i}">${stamp(e, st)}<span><span class="t">${esc(e.title)}</span><br><span class="s">${esc(e.place)}</span></span></button>`; }).join('')}</div>
+  <h2>Treinos</h2>
+  <div class="mods">
+    <button class="mod" data-act="go" data-arg="alphabet">${I.alef}<b>Alfabeto</b><span>${letN} de ${CONTENT.letters.length} letras</span></button>
+    <button class="mod" data-act="go" data-arg="lab">${I.flask}<b>Laboratório</b><span>Monte sílabas e ouça</span></button>
+    <button class="mod" data-act="go" data-arg="phrases">${I.chat}<b>Frases</b><span>${CONTENT.phrases.length} frases com áudio</span></button>
+    <button class="mod" data-act="review">${I.redo}<b>Revisão</b><span>${revN ? revN + ' para revisar' : 'Nada pendente'}</span></button>
+    <button class="mod" data-act="go" data-arg="achievements">${I.trophy}<b>Conquistas</b><span>${S.prog.ach.length} de ${ACH.length}</span></button>
+    <button class="mod" data-act="go" data-arg="league">${I.crown}<b>Liga da semana</b><span>Ranking por XP</span></button>
+  </div></main>${nav('home')}`;
+};
+
+/* paywall */
+V.paywall = () => `${topbar()}<main class="stack">
+  <button class="icon" data-act="go" data-arg="home" aria-label="Voltar">${I.back}</button>
+  <h1>Desbloqueie a temporada completa</h1>
+  <p class="muted">Você já fez o episódio grátis. A viagem continua com mais ${CONTENT.episodes.filter(e => !e.is_free).length} episódios.</p>
+  <div class="card stack">${CONTENT.episodes.filter(e => !e.is_free).map(e => `<div class="row"><span class="chip">${e.position}</span><span><b>${esc(e.title)}</b><br><span class="small muted">${esc(e.subtitle)}</span></span></div>`).join('')}</div>
+  ${CONFIG.checkout ? `<a class="btn orange" href="${esc(CONFIG.checkout)}" target="_blank" rel="noopener" style="text-decoration:none">Quero a temporada completa</a>` : `<p class="small muted">Configure o link do checkout em CONFIG.checkout.</p>`}
+  <p class="small muted">Já comprou? Entre com o mesmo e-mail da compra e toque abaixo.</p>
+  <button class="btn alt" data-act="checkaccess">Já comprei, verificar acesso</button>
+</main>${nav('home')}`;
+
+/* jogador */
+let P = null;
+async function startEpisode(id){
+  render('loading');
+  let ep;
+  try { ep = await Store.getEpisode(id); } catch (e) { if (/locked/.test(e.message)) return render('paywall'); return render('error', 'Não foi possível abrir o episódio. Verifique sua internet.'); }
+  if (!ep) return render('home');
+  P = {ep, i:0, mistakes:0, correct:0, combo:0, xp:0, answered:false, result:null, build:[], buildBank:[], mSel:null, mDone:[], mOrder:null};
+  renderStep();
+}
+const isEx = t => ['choice','choice_he','listen','reply','build','match'].includes(t);
+function renderStep(){
+  const st = P.ep.steps[P.i];
+  P.answered = false; P.result = null; P.build = []; P.mSel = null; P.mDone = []; P.mOrder = null;
+  if (st.type === 'build') { P.buildBank = shuffle([...g(st.answer), ...(st.extra || [])].map((w, k) => ({w, k}))); }
+  if (st.type === 'match') { P.mOrder = {he:shuffle(st.pairs.map((p, k) => k)), pt:shuffle(st.pairs.map((p, k) => k))}; }
+  app.innerHTML = V.player();
+  if (st.type === 'line') speak(g(st.he), false, voiceOf(st.who));
+  else if (st.type === 'listen' || (st.type === 'choice' && st.he)) speak(g(st.he));
+}
+V.player = () => {
+  const st = P.ep.steps[P.i], n = P.ep.steps.length;
+  return `<div class="player"><div class="ptop"><button class="icon" data-act="quit" aria-label="Sair">${I.close}</button>
+  <div class="bar"><i style="width:${(P.i)/n*100}%"></i></div><span class="combo">${P.combo >= 3 ? '×' + P.combo : ''}</span></div>
+  <div class="pbody">${stepBody(st)}</div><div class="pfoot ${P.result || ''}" id="foot">${stepFoot(st)}</div></div>`;
+};
+function audioBtns(he, v){ v = v || voiceOf(); return `<div class="audio"><button class="icon" data-act="say" data-voice="${v}" data-arg="${esc(g(he))}" aria-label="Ouvir">${I.speaker}</button><button class="icon" data-act="sayslow" data-voice="${v}" data-arg="${esc(g(he))}" aria-label="Ouvir devagar" style="font-weight:800;font-size:13px">0,7×</button></div>`; }
+function stepBody(st){
+  const t = st.type;
+  if (t === 'scene') return `<div class="scene"><span class="place">${esc(P.ep.place)}</span>${T(st.text)}</div>`;
+  if (t === 'tip') return `<div class="tip"><b>${T(st.title)}</b><p>${T(st.text)}</p></div>`;
+  if (t === 'line') return `<div class="who"><div class="avatar" style="background:${COLORS[st.who] || 'var(--blue)'}">${esc(st.who[0])}</div>
+    <div class="bubble"><div class="small muted">${esc(st.who)}</div><div class="he">${T(st.he)}</div><div class="tr">${T(st.tr)}</div><div class="pt">${T(st.pt)}</div></div></div>${audioBtns(st.he, voiceOf(st.who))}`;
+  const prompt = `<h2 style="margin:4px 0">${T(st.prompt || 'Escolha')}</h2>`;
+  const opt = (inner, k) => `<button class="opt ${P.answered ? (k === st.answer ? 'right' : (P.pick === k ? 'wrong' : 'dim')) : ''}" data-act="pick" data-arg="${k}" ${P.answered ? 'disabled' : ''}>${inner}</button>`;
+  if (t === 'choice') return `${prompt}<div class="big he">${T(st.he)}</div><div class="tr" style="text-align:center">${T(st.tr)}</div>${audioBtns(st.he)}<div class="opts">${st.options.map((o, k) => opt(T(o), k)).join('')}</div>`;
+  if (t === 'choice_he') return `${prompt}<div class="card" style="text-align:center;font-size:20px;font-weight:700">“${T(st.pt)}”</div><div class="opts">${st.options.map((o, k) => opt(`<span class="he">${T(o.he)}</span><span class="tr">${T(o.tr)}</span>`, k)).join('')}</div>`;
+  if (t === 'listen') return `${prompt}<div class="audio" style="margin:10px 0"><button class="btn" style="width:auto;padding:0 28px" data-act="say" data-arg="${esc(g(st.he))}">${I.speaker} Ouvir</button><button class="btn alt" style="width:auto;padding:0 18px" data-act="sayslow" data-arg="${esc(g(st.he))}">Devagar</button></div>
+    ${P.answered ? `<div class="big he" style="font-size:34px">${T(st.he)}</div><div class="tr" style="text-align:center">${T(st.tr)}</div>` : ''}<div class="opts">${st.options.map((o, k) => opt(T(o), k)).join('')}</div>`;
+  if (t === 'reply') return `${prompt}<div class="opts">${st.options.map((o, k) => opt(`<span class="he">${T(o.he)}</span><span class="tr">${T(o.tr)}</span>${P.answered ? `<span class="small">${T(o.pt)}</span>` : ''}`, k)).join('')}</div>`;
+  if (t === 'build') {
+    const used = new Set(P.build.map(b => b.k));
+    return `${prompt}<div class="card" style="font-weight:700">“${T(st.pt)}”</div>
+      <div class="zone he">${P.build.map(b => `<button class="tile" data-act="unbuild" data-arg="${b.k}" ${P.answered ? 'disabled' : ''}>${esc(b.w)}</button>`).join('')}${st.suffix && P.build.length ? `<span class="suffix">${T(st.suffix)}</span>` : ''}</div>
+      ${P.answered ? `<div class="tr" style="text-align:center">${T(st.tr)}</div>` : ''}
+      <div class="bank he">${P.buildBank.map(b => `<button class="tile ${used.has(b.k) ? 'used' : ''}" data-act="build" data-arg="${b.k}" ${P.answered ? 'disabled' : ''}>${esc(b.w)}</button>`).join('')}</div>`;
+  }
+  if (t === 'match') {
+    const cell = (k, side) => { const p = st.pairs[k], done = P.mDone.includes(k), sel = P.mSel && P.mSel.side === side && P.mSel.k === k;
+      return `<button class="mbtn ${done ? 'done' : ''} ${sel ? 'sel' : ''}" data-act="match" data-arg="${side}|${k}">${side === 'he' ? `<span class="he">${T(p.he)}</span><span class="tr small">${T(p.tr)}</span>` : T(p.pt)}</button>`; };
+    return `${prompt}<div class="match"><div class="col">${P.mOrder.he.map(k => cell(k, 'he')).join('')}</div><div class="col">${P.mOrder.pt.map(k => cell(k, 'pt')).join('')}</div></div>`;
+  }
+  return '';
+}
+function stepFoot(st){
+  const t = st.type;
+  if (!isEx(t)) return `<button class="btn" data-act="next">Continuar</button>`;
+  if (t === 'build' && !P.answered) return `<div class="row"><button class="btn alt" style="width:40%" data-act="clearbuild">Limpar</button><button class="btn" data-act="checkbuild" ${P.build.length ? '' : 'disabled'}>Verificar</button></div>`;
+  if (!P.answered) return `<p class="small muted" style="text-align:center;margin:12px 0">${t === 'match' ? 'Toque em um item de cada lado' : 'Escolha uma resposta'}</p>`;
+  const good = P.result === 'good';
+  return `<div class="fb ${P.result}">${good ? ['Muito bem!','Isso!','Mandou bem!','Perfeito!'][P.i % 4] : 'Quase! Olhe a resposta certa.'}</div><button class="btn ${good ? 'ok' : ''}" data-act="next">Continuar</button>`;
+}
+function reviewItemsOf(st){
+  const t = st.type;
+  if (t === 'choice' || t === 'listen') return [{he:g(st.he), tr:g(st.tr), pt:g(st.options[st.answer])}];
+  if (t === 'choice_he' || t === 'reply') { const o = st.options[st.answer]; return [{he:g(o.he), tr:g(o.tr), pt:g(st.pt ?? o.pt)}]; }
+  if (t === 'build') return [{he:g(st.answer).join(' '), tr:fill(g(st.tr)), pt:fill(g(st.pt))}];
+  return [];
+}
+function answer(ok, items){
+  P.answered = true; P.result = ok ? 'good' : 'bad'; beep(ok);
+  if (ok) { P.correct++; P.combo++; const x = 10 + (P.combo >= 3 ? 5 : 0); P.xp += x; award(x, 'ep:' + P.ep.id, document.getElementById('foot')); }
+  else { P.mistakes++; P.combo = 0; (items || []).forEach(it => Store.addReview('r:' + it.he, it)); }
+  app.innerHTML = V.player();
+}
+async function finishEpisode(){
+  const ep = P.ep, prev = S.prog.eps[ep.id] || {stars:0, best:0, attempts:0};
+  const stars = P.mistakes === 0 ? 3 : P.mistakes <= 2 ? 2 : 1;
+  const bonus = 20 + (stars === 3 ? 15 : 0);
+  P.xp += bonus; await award(bonus, 'fim:' + ep.id);
+  const total = P.correct + P.mistakes, acc = total ? Math.round(P.correct / total * 100) : 100;
+  await Store.saveEpisode(ep.id, {stars:Math.max(prev.stars, stars), best:Math.max(prev.best, acc), attempts:(prev.attempts || 0) + 1});
+  const fresh = checkAch();
+  P.end = {stars, acc, fresh, improved:stars > prev.stars};
+  render('end'); if (stars >= 2) confetti(); beep(true);
+}
+V.end = () => {
+  const e = P.end, ep = P.ep, idx = CONTENT.episodes.findIndex(x => x.id === ep.id), next = CONTENT.episodes[idx + 1];
+  return `<main class="end"><p class="muted">Episódio ${ep.position} concluído</p><h1>${esc(ep.title)}</h1>
+  <div class="stars">${[0,1,2].map(i => `<span style="color:${i < e.stars ? 'var(--gold)' : 'var(--line)'}">${I.star}</span>`).join('')}</div>
+  <div class="stats3"><div><b>+${P.xp}</b><span class="small muted">XP</span></div><div><b>${e.acc}%</b><span class="small muted">acertos</span></div><div><b>${S.profile.streak_current}</b><span class="small muted">dias seguidos</span></div></div>
+  ${e.fresh.length ? `<div class="card"><b>Nova conquista</b><p>${e.fresh.map(a => esc(a.t)).join(' · ')}</p></div>` : ''}
+  ${P.mistakes ? `<p class="small muted">${P.mistakes} ${P.mistakes === 1 ? 'item foi' : 'itens foram'} para a Revisão.</p>` : ''}
+  ${next ? `<button class="btn orange" data-act="stop" data-arg="${idx + 1}">Próximo: ${esc(next.title)}</button>` : ''}
+  <button class="btn alt" data-act="go" data-arg="home">Voltar ao roteiro</button>
+  <button class="link" data-act="play" data-arg="${ep.id}">Jogar de novo</button></main>`;
+};
+
+/* alfabeto */
+V.alphabet = () => `${topbar()}<main><h1>Alfabeto</h1><p class="muted">22 letras, lidas da direita para a esquerda. Toque em uma letra para conhecer.</p>
+  <button class="btn orange" style="margin:12px 0" data-act="lquiz">Treinar letras</button>
+  <div class="letters" dir="rtl">${CONTENT.letters.map(l => { const s = S.prog.letters[l.id]; return `<button class="lt ${s !== undefined ? 'seen' : ''}" data-act="letter" data-arg="${l.id}"><span class="he">${esc(l.he)}</span><span>${esc(l.name)}</span>${s !== undefined ? `<span class="dots">${[0,1,2,3,4].map(i => `<i class="${i < s ? 'on' : ''}"></i>`).join('')}</span>` : ''}</button>`; }).join('')}</div>
+</main>${nav('alphabet')}`;
+function letterSheet(l){
+  return `<div class="modal" data-act="closemodal"><div class="sheet" data-stop="1"><div class="row"><span class="grow"></span><button class="icon" data-act="closemodal" aria-label="Fechar">${I.close}</button></div>
+  <div class="hero-letter he">${esc(l.he)}${l.final ? ` <span style="font-size:56px;opacity:.6">${esc(l.final)}</span>` : ''}</div>
+  <h1 style="text-align:center">${esc(l.name)}</h1><p style="text-align:center"><b>Som:</b> ${esc(l.sound)}</p>
+  <div class="tip"><b>Truque para lembrar</b><p>${esc(l.tip)}</p></div>
+  ${l.final ? `<p class="small muted">No fim da palavra, esta letra muda de forma: ${esc(l.final)}</p>` : ''}
+  <div class="card row"><div class="grow"><div class="he" style="font-size:34px;font-weight:700">${esc(l.ex.he)}</div><div class="tr">${esc(l.ex.tr)}</div><div>${esc(l.ex.pt)}</div></div>
+  <button class="icon" data-act="say" data-arg="${esc(l.ex.he)}" aria-label="Ouvir">${I.speaker}</button></div></div></div>`;
+}
+let LQ = null;
+function startLetterQuiz(){
+  const pool = shuffle(CONTENT.letters).sort((a, b) => (S.prog.letters[a.id] ?? -1) - (S.prog.letters[b.id] ?? -1)).slice(0, 8);
+  LQ = {qs:pool.map(l => ({l, opts:shuffle([l, ...shuffle(CONTENT.letters.filter(x => x.id !== l.id)).slice(0, 3)])})), i:0, ok:0, picked:null};
+  render('lquiz');
+}
+V.lquiz = () => {
+  if (LQ.i >= LQ.qs.length) return `<main class="end"><h1>Treino concluído</h1><div class="stats3"><div><b>${LQ.ok}/${LQ.qs.length}</b><span class="small muted">acertos</span></div><div><b>+${LQ.ok*5}</b><span class="small muted">XP</span></div><div><b>${Object.keys(S.prog.letters).length}</b><span class="small muted">letras</span></div></div><button class="btn" data-act="lquiz">Treinar de novo</button><button class="btn alt" data-act="go" data-arg="alphabet">Voltar ao alfabeto</button></main>`;
+  const q = LQ.qs[LQ.i], ans = LQ.picked !== null;
+  return `<div class="player"><div class="ptop"><button class="icon" data-act="go" data-arg="alphabet" aria-label="Sair">${I.close}</button><div class="bar"><i style="width:${LQ.i/LQ.qs.length*100}%"></i></div></div>
+  <div class="pbody"><h2>Qual é esta letra?</h2><div class="hero-letter he">${esc(q.l.he)}</div>
+  <div class="opts">${q.opts.map((o, k) => `<button class="opt ${ans ? (o.id === q.l.id ? 'right' : (LQ.picked === k ? 'wrong' : 'dim')) : ''}" data-act="lpick" data-arg="${k}" ${ans ? 'disabled' : ''}><b>${esc(o.name)}</b><span class="small muted">som: ${esc(o.sound)}</span></button>`).join('')}</div></div>
+  <div class="pfoot">${ans ? `<button class="btn" data-act="lnext">Continuar</button>` : '<p class="small muted" style="text-align:center">Escolha o nome</p>'}</div></div>`;
+};
+
+/* laboratório */
+let LAB = {c:0, v:0, ch:0, won:false};
+V.lab = () => {
+  const L = CONTENT.lab, c = L.consonants[LAB.c], v = L.vowels[LAB.v], ch = L.challenges[LAB.ch % L.challenges.length];
+  const syl = c.he + v.mark, tr = c.tr + v.tr;
+  return `${topbar()}<main class="stack"><h1>Laboratório de sílabas</h1>
+  <div class="card"><b>Desafio:</b> monte a sílaba <b>${esc(L.consonants.find(x => x.he === ch.c).tr + ch.v)}</b> <span class="muted">(${esc(ch.hint)})</span></div>
+  <div class="lab-out"><div class="he">${esc(syl)}</div><div style="font-size:22px;font-weight:700">${esc(tr)}</div>
+    <div class="audio" style="margin-top:8px"><button class="icon" style="background:rgba(255,255,255,.2);color:#fff" data-act="say" data-arg="${esc(syl)}" aria-label="Ouvir">${I.speaker}</button></div></div>
+  <b>Consoante</b><div class="pick he">${L.consonants.map((x, k) => `<button class="pk ${k === LAB.c ? 'on' : ''}" data-act="labc" data-arg="${k}">${esc(x.he)}<small>${esc(x.tr)}</small></button>`).join('')}</div>
+  <b>Vogal (sinal embaixo ou em cima)</b><div class="pick">${L.vowels.map((x, k) => `<button class="pk ${k === LAB.v ? 'on' : ''}" data-act="labv" data-arg="${k}"><span class="he">${esc('א' + x.mark)}</span><small>${esc(x.tr)}</small></button>`).join('')}</div>
+  <p class="small muted">${esc(v.name)}. No hebraico de hoje, as vogais quase não aparecem escritas; aqui elas te ajudam a ler.</p>
+  <p class="small muted">Sílabas montadas: ${S.profile.stats?.lab || 0}</p></main>${nav('')}`;
+};
+async function labCheck(){
+  const L = CONTENT.lab, c = L.consonants[LAB.c], v = L.vowels[LAB.v], ch = L.challenges[LAB.ch % L.challenges.length];
+  speak(c.he + v.mark);
+  if (c.he === ch.c && v.tr === ch.v) {
+    beep(true); const stats = {...(S.profile.stats || {}), lab:(S.profile.stats?.lab || 0) + 1};
+    await Store.saveProfile({stats}); award(5, 'lab'); toast('Isso! ' + c.tr + v.tr); LAB.ch++; checkAch();
+    setTimeout(() => { if (view === 'lab') render('lab'); }, 700);
+  }
+}
+
+/* frases */
+let phCat = 'Todas';
+V.phrases = () => {
+  const cats = ['Todas', 'Favoritas', ...new Set(CONTENT.phrases.map(p => p.cat))];
+  const list = CONTENT.phrases.filter(p => phCat === 'Todas' || (phCat === 'Favoritas' ? S.prog.favs.includes(p.id) : p.cat === phCat));
+  return `${topbar()}<main><h1>Frases</h1><p class="muted">Toque para ouvir. Salve na estrela as que quer guardar.</p>
+  <div class="tabs">${cats.map(c => `<button class="${c === phCat ? 'on' : ''}" data-act="phcat" data-arg="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div>${list.length ? list.map(p => { const fav = S.prog.favs.includes(p.id); return `<div class="ph"><button class="icon" data-act="say" data-arg="${esc(g(p.he))}" aria-label="Ouvir">${I.speaker}</button>
+  <div class="body"><span class="he">${T(p.he)}</span><span class="tr">${T(p.tr)}</span><span>${T(p.pt)}</span></div>
+  <button class="star" data-act="fav" data-arg="${p.id}" aria-label="Favoritar" style="color:${fav ? 'var(--gold)' : 'var(--line)'}">${I.star}</button></div>`; }).join('') : '<p class="muted" style="margin-top:20px">Nenhuma frase aqui ainda. Toque na estrela de uma frase para salvá-la.</p>'}</div>
+</main>${nav('phrases')}`;
+};
+
+/* revisão */
+let RV = null;
+function startReview(){
+  const items = Object.entries(S.prog.review);
+  if (!items.length) { toast('Nada para revisar. Seus erros aparecem aqui.'); return; }
+  const ptPool = [...new Set([...CONTENT.phrases.map(p => g(p.pt)), ...items.map(([, v]) => v.pt)])];
+  RV = {qs:shuffle(items).slice(0, 8).map(([k, it]) => ({k, it, opts:shuffle([it.pt, ...shuffle(ptPool.filter(x => x !== it.pt)).slice(0, 3)])})), i:0, ok:0, picked:null};
+  render('review');
+}
+V.review = () => {
+  if (RV.i >= RV.qs.length) return `<main class="end"><h1>Revisão feita</h1><div class="stats3"><div><b>${RV.ok}/${RV.qs.length}</b><span class="small muted">acertos</span></div><div><b>+${RV.ok*5}</b><span class="small muted">XP</span></div><div><b>${Object.keys(S.prog.review).length}</b><span class="small muted">restantes</span></div></div><button class="btn alt" data-act="go" data-arg="home">Voltar ao início</button></main>`;
+  const q = RV.qs[RV.i], ans = RV.picked !== null;
+  return `<div class="player"><div class="ptop"><button class="icon" data-act="go" data-arg="home" aria-label="Sair">${I.close}</button><div class="bar"><i style="width:${RV.i/RV.qs.length*100}%"></i></div></div>
+  <div class="pbody"><h2>O que significa?</h2><div class="big he">${esc(q.it.he)}</div><div class="tr" style="text-align:center">${esc(q.it.tr)}</div>${audioBtns(q.it.he)}
+  <div class="opts">${q.opts.map((o, k) => `<button class="opt ${ans ? (o === q.it.pt ? 'right' : (RV.picked === k ? 'wrong' : 'dim')) : ''}" data-act="rpick" data-arg="${k}" ${ans ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>
+  <div class="pfoot">${ans ? `<button class="btn" data-act="rnext">Continuar</button>` : '<p class="small muted" style="text-align:center">Escolha uma resposta</p>'}</div></div>`;
+};
+
+/* conquistas, liga, perfil */
+V.achievements = () => `${topbar()}<main><h1>Conquistas</h1><p class="muted">${S.prog.ach.length} de ${ACH.length} desbloqueadas</p>
+  <div class="ach">${ACH.map(a => { const on = S.prog.ach.includes(a.id); return `<div class="ac ${on ? '' : 'off'}"><span style="color:${on ? 'var(--gold)' : 'var(--muted)'}">${I.trophy}</span><b>${esc(a.t)}</b><span class="small muted">${esc(a.d)}</span></div>`; }).join('')}</div></main>${nav('')}`;
+let LG = null;
+V.league = () => `${topbar()}<main><h1>Liga da semana</h1><p class="muted">Quem juntou mais XP desde segunda-feira.</p>
+  ${LG === null ? '<p class="muted">Carregando…</p>' : LG.length ? LG.map((r, i) => `<div class="lg ${r.is_me ? 'me' : ''}"><span class="n">${i + 1}</span><b class="grow">${esc(r.display_name)}${r.is_me ? ' (você)' : ''}</b><span class="chip">${r.xp} XP</span></div>`).join('') : '<p class="muted">Ninguém pontuou nesta semana ainda. Seja o primeiro!</p>'}
+  ${CONFIG.demo ? '<p class="small muted">Na prévia aparece só você. Na versão online entram os outros alunos.</p>' : ''}</main>${nav('')}`;
+V.profile = () => {
+  const p = S.profile, lv = levelOf(p.xp), a = levelStart(lv), b = levelStart(lv + 1);
+  return `${topbar()}<main class="stack"><h1>${esc(p.display_name || 'Viajante')}</h1>
+  <div class="card stack"><b>Nível ${lv} · ${titleOf(lv)}</b><div class="bar"><i style="width:${(p.xp - a)/(b - a)*100}%"></i></div><span class="small muted">${b - p.xp} XP para o nível ${lv + 1}</span></div>
+  <div class="stats3"><div><b>${p.xp}</b><span class="small muted">XP total</span></div><div><b>${p.streak_best}</b><span class="small muted">melhor sequência</span></div><div><b>${doneCount()}</b><span class="small muted">episódios</span></div></div>
+  <h2>Preferências</h2>
+  <div class="card stack"><b>Forma das frases</b><div class="row"><button class="btn ${p.gender_form === 'f' ? '' : 'alt'}" data-act="setg" data-arg="f">Feminina</button><button class="btn ${p.gender_form === 'm' ? '' : 'alt'}" data-act="setg" data-arg="m">Masculina</button></div></div>
+  <div class="card stack"><b>Meta diária</b><div class="row">${[30,50,100].map(x => `<button class="btn ${p.daily_goal_xp === x ? '' : 'alt'}" data-act="setgoal" data-arg="${x}">${x} XP</button>`).join('')}</div></div>
+  <div class="card row"><b class="grow">Efeitos sonoros</b><button class="btn ${S.settings.sfx ? '' : 'alt'}" style="width:auto;padding:0 18px" data-act="sfx">${S.settings.sfx ? 'Ligados' : 'Desligados'}</button></div>
+  ${CONFIG.demo ? `<button class="btn alt" data-act="reset">Zerar progresso da prévia</button>` : `<button class="btn alt" data-act="logout">Sair da conta</button>`}
+  </main>${nav('profile')}`;
+};
+
+/* ---------- ações ---------- */
+const ACT = {
+  go: v => { if (v === 'league') { LG = null; render('league'); Store.league().then(r => { LG = r || []; if (view === 'league') render('league'); }).catch(() => { LG = []; if (view === 'league') render('league'); }); return; } render(v); },
+  reload: () => location.reload(),
+  say: (t, b) => speak(t, false, b?.dataset?.voice), sayslow: (t, b) => speak(t, true, b?.dataset?.voice),
+  sendotp: async (a, b) => { const em = document.getElementById('email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Digite um e-mail válido'); b.disabled = true; try { await Supa.sendOtp(em); loginEmail = em; render('login', 'code'); } catch (e) { toast('Não foi possível enviar: ' + e.message); b.disabled = false; } },
+  verify: async (a, b) => { const c = document.getElementById('code').value.trim(); if (c.length < 6) return toast('Digite o código do e-mail'); b.disabled = true; try { await Supa.verify(loginEmail, c); boot(); } catch (e) { toast(e.message); b.disabled = false; } },
+  login: () => render('login'),
+  obnext: () => { if (ob.step === 0) speak('שָׁלוֹם'); ob.step++; render('onboard'); },
+  obname: () => { const n = document.getElementById('obname').value.trim(); if (!n) return toast('Digite um nome ou apelido'); ob.name = n; ob.step++; render('onboard'); },
+  obset: a => { const [k, v] = a.split('|'); ob[k] = v; render('onboard'); },
+  obdone: async () => { await Store.saveProfile({display_name:ob.name, gender_form:ob.gender, goal:ob.goal, daily_goal_xp:+ob.daily, onboarded:true}); render('home'); setTimeout(() => toast('Boa viagem! Comece pelo episódio 1.'), 300); },
+  stop: async i => { i = +i; const st = epState(i), ep = CONTENT.episodes[i]; if (st === 'paid') return render('paywall'); if (st === 'locked') return toast('Conclua o episódio anterior para liberar este.'); startEpisode(ep.id); },
+  play: id => startEpisode(id),
+  quit: () => { if (P && P.i > 0 && !document.getElementById('quitbox')) { const f = document.getElementById('foot'); f.innerHTML = `<div id="quitbox"><p class="fb">Sair agora? Você perde o progresso deste episódio.</p><div class="row"><button class="btn alt" data-act="stay">Continuar jogando</button><button class="btn" style="background:var(--bad);box-shadow:0 4px 0 #8a1027" data-act="go" data-arg="home">Sair</button></div></div>`; return; } render('home'); },
+  stay: () => { app.innerHTML = V.player(); },
+  next: () => { if (P.i < P.ep.steps.length - 1) { P.i++; renderStep(); } else finishEpisode(); },
+  pick: k => { if (P.answered) return; const st = P.ep.steps[P.i]; P.pick = +k; const ok = +k === st.answer; if (st.type === 'reply' || st.type === 'choice_he') speak(g(st.options[st.answer].he)); answer(ok, ok ? [] : reviewItemsOf(st)); },
+  build: k => { if (P.answered) return; const b = P.buildBank.find(x => x.k === +k); if (b && !P.build.some(x => x.k === b.k)) { P.build.push(b); speak(b.w); app.innerHTML = V.player(); } },
+  unbuild: k => { if (P.answered) return; P.build = P.build.filter(x => x.k !== +k); app.innerHTML = V.player(); },
+  clearbuild: () => { P.build = []; app.innerHTML = V.player(); },
+  checkbuild: () => { const st = P.ep.steps[P.i], want = g(st.answer); const ok = P.build.length === want.length && P.build.every((b, i) => b.w === want[i]); if (!ok) P.build = want.map((w, i) => ({w, k:-1 - i})); speak(want.join(' ')); answer(ok, ok ? [] : reviewItemsOf(st)); },
+  match: a => {
+    const st = P.ep.steps[P.i], [side, ks] = a.split('|'), k = +ks;
+    if (P.mDone.includes(k)) return;
+    if (side === 'he') speak(g(st.pairs[k].he));
+    if (!P.mSel || P.mSel.side === side) { P.mSel = {side, k}; app.innerHTML = V.player(); return; }
+    if (P.mSel.k === k) { P.mDone.push(k); P.mSel = null; beep(true); P.correct++; P.combo++; const x = 5; P.xp += x; award(x, 'match'); }
+    else { const it = st.pairs[side === 'he' ? k : P.mSel.k]; P.mistakes++; P.combo = 0; beep(false); Store.addReview('r:' + g(it.he), {he:g(it.he), tr:g(it.tr), pt:g(it.pt)}); P.mSel = null; app.innerHTML = V.player(); document.querySelectorAll(`[data-arg="${side}|${k}"]`).forEach(e => e.classList.add('wrong')); return; }
+    if (P.mDone.length === st.pairs.length) { P.answered = true; P.result = 'good'; }
+    app.innerHTML = V.player();
+  },
+  letter: async id => {
+    const l = CONTENT.letters.find(x => x.id === id);
+    document.body.insertAdjacentHTML('beforeend', letterSheet(l)); speak(l.ex.he);
+    if (S.prog.letters[id] === undefined) { await Store.saveLetter(id, 0); award(2, 'letra'); checkAch(); }
+  },
+  closemodal: (a, b, e) => { if (e.target.closest('[data-stop]') && !e.target.closest('[data-act="closemodal"].icon')) return; document.querySelectorAll('.modal').forEach(m => m.remove()); if (view === 'alphabet') render('alphabet'); },
+  lquiz: () => startLetterQuiz(),
+  lpick: async k => { const q = LQ.qs[LQ.i]; LQ.picked = +k; const ok = q.opts[+k].id === q.l.id; beep(ok); const s = S.prog.letters[q.l.id] ?? 0; await Store.saveLetter(q.l.id, Math.max(0, Math.min(5, s + (ok ? 1 : -1)))); if (ok) { LQ.ok++; award(5, 'letras'); } speak(q.l.ex.he); render('lquiz'); },
+  lnext: () => { LQ.i++; LQ.picked = null; if (LQ.i >= LQ.qs.length) checkAch(); render('lquiz'); },
+  labc: k => { LAB.c = +k; render('lab'); labCheck(); },
+  labv: k => { LAB.v = +k; render('lab'); labCheck(); },
+  phcat: c => { phCat = c; render('phrases'); },
+  fav: async id => { await Store.setFav(id, !S.prog.favs.includes(id)); checkAch(); render('phrases'); },
+  review: () => startReview(),
+  rpick: async k => { const q = RV.qs[RV.i]; RV.picked = +k; const ok = q.opts[+k] === q.it.pt; beep(ok); if (ok) { RV.ok++; await Store.removeReview(q.k); award(5, 'revisao'); if (!S.profile.stats?.reviewed) await Store.saveProfile({stats:{...(S.profile.stats || {}), reviewed:true}}); } render('review'); },
+  rnext: () => { RV.i++; RV.picked = null; if (RV.i >= RV.qs.length) checkAch(); render('review'); },
+  setg: v => { Store.saveProfile({gender_form:v}); render('profile'); },
+  setgoal: v => { Store.saveProfile({daily_goal_xp:+v}); render('profile'); },
+  sfx: () => { S.settings.sfx = !S.settings.sfx; saveSettings(); render('profile'); },
+  reset: () => { const b = document.querySelector('[data-act="reset"]'); if (b.dataset.sure) return Local.reset(); b.dataset.sure = '1'; b.textContent = 'Toque de novo para confirmar'; b.style.background = 'var(--bad)'; b.style.color = '#fff'; },
+  logout: () => Supa.logout(),
+  checkaccess: async () => { try { await Supa.refreshAccess(); if (S.access) { toast('Acesso liberado! Boa viagem.'); confetti(); render('home'); } else toast('Ainda não encontramos uma compra com este e-mail. Pode levar alguns minutos.'); } catch (e) { toast('Não foi possível verificar agora.'); } }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'closemodal' && b.classList.contains('modal') && e.target !== b) return; ACT[b.dataset.act]?.(b.dataset.arg, b, e); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { const id = document.activeElement?.id; if (id === 'email') ACT.sendotp(null, document.querySelector('[data-act="sendotp"]')); if (id === 'code') ACT.verify(null, document.querySelector('[data-act="verify"]')); if (id === 'obname') ACT.obname(); } if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.remove()); });
+
+/* ---------- início ---------- */
+async function boot(){
+  render('loading');
+  if (!CONFIG.demo) {
+    Supa.fromHash(); Supa.loadSess();
+    if (!Supa.sess) return render('login');
+    try { await Supa.load(); } catch (e) { if (e.message === 'sessao') return render('login'); return render('error', 'Sem conexão com o servidor. Verifique sua internet.'); }
+  } else await Local.load();
+  ob = {step:0, name:S.profile.display_name || undefined, gender:S.profile.onboarded ? S.profile.gender_form : undefined};
+  render(S.profile.onboarded ? 'home' : 'onboard');
+  if (S.profile.onboarded && S.profile.last_active_date && S.profile.last_active_date !== today() && S.profile.last_active_date !== dayBefore(today()) && S.profile.streak_current > 0) { S.profile.streak_current = 0; render('home'); }
+}
+boot();
+if ('serviceWorker' in navigator && !CONFIG.demo) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
