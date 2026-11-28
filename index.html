@@ -317,6 +317,58 @@ details p{color:var(--muted);font-weight:600;line-height:1.45;margin:8px 0 0}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
 .sticky .btn{max-width:408px;margin:0 auto}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+/* capa animada */
+.hero .sky2{animation:skyshift 14s ease-in-out infinite alternate}
+@keyframes skyshift{0%,25%{opacity:0}75%,100%{opacity:.85}}
+.hero .star{animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
+.hero .bulb{animation:bulb 1.8s ease-in-out infinite}
+@keyframes bulb{0%,100%{opacity:.1}50%{opacity:.7}}
+.hero .sun{transform-box:fill-box;transform-origin:center;animation:sun 6s ease-in-out infinite}
+@keyframes sun{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.06)}}
+.hero .cloud{animation:cloud 26s linear infinite}
+.hero .cloud.c2{animation-duration:38s;animation-delay:-14s}
+@keyframes cloud{from{transform:translateX(-60px)}to{transform:translateX(420px)}}
+.hero .plane{animation:plane 11s linear infinite}
+@keyframes plane{0%{transform:translate(-60px,20px)}60%,100%{transform:translate(420px,-30px)}}
+.hero .waves{animation:waves 3s linear infinite}
+@keyframes waves{from{transform:translateX(0)}to{transform:translateX(-24px)}}
+.hero .bob{animation:bob 2.6s ease-in-out infinite}
+.hero .bob-Avi{animation-delay:-1.1s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.5deg)}}
+.hero .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.hero .bob-Avi .eyes{animation-delay:-2s}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.hero .talk{position:absolute;top:30%;background:#fff;color:var(--ink);border-radius:16px;padding:6px 12px 7px;text-align:center;box-shadow:0 6px 18px #0004;transform:scale(0) translateY(10px);transition:transform .35s cubic-bezier(.3,1.6,.5,1);cursor:pointer;min-width:84px}
+.hero .talk.on{transform:scale(1) translateY(0)}
+.hero .talk .he{display:block;font-size:22px;font-weight:700;line-height:1.2}
+.hero .talk small{display:block;font:800 12px Nunito;color:var(--blue)}
+.hero .talk:after{content:"";position:absolute;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.hero .talk.l{left:14%}.hero .talk.l:after{left:30%}
+.hero .talk.r{right:12%}.hero .talk.r:after{right:30%}
+.hero .tap{position:absolute;right:10px;bottom:10px;background:#0d1433aa;color:#fff;font:800 11px Nunito;border-radius:99px;padding:4px 10px;display:flex;gap:5px;align-items:center}
+.hero .tap svg{width:13px;height:13px;fill:#fff}
+.floaty{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floaty span{position:absolute;bottom:-60px;font:700 34px Fredoka;color:var(--blue);opacity:.08;animation:floaty linear infinite}
+@keyframes floaty{to{transform:translateY(-115vh) rotate(25deg)}}
+.heroWrap{position:relative;z-index:1}
+.logo svg{animation:wiggle 3.5s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-5deg)}}
+.rise{opacity:0;animation:rise .6s ease forwards}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.btn.pulse{position:relative;overflow:hidden;opacity:0;animation:rise .6s ease .7s forwards,pulseBtn 1.8s ease-in-out 1.5s infinite}
+@keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.btn.pulse{opacity:1}}
+.btn.pulse:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.heroTxt h1 em{background:linear-gradient(90deg,var(--blue),#5d8bff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:grad 4s linear infinite}
+@keyframes grad{to{background-position:-200% 0}}
+/* personagens vivos também nas cenas e nos cards */
+.scene .bob,.ch .bob{animation:bob 2.8s ease-in-out infinite}
+.scene .eyes,.ch .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.ch:nth-child(2) .bob{animation-delay:-.9s}.ch:nth-child(3) .bob{animation-delay:-1.8s}
+@media (prefers-reduced-motion:reduce){.hero *,.scene .bob,.ch .bob,.floaty span,.btn.pulse,.logo svg{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -372,12 +424,12 @@ function person(name, x=0, y=0, s=1){
   if (p.style === 'short') { front = `<path d="M-25 -12q0-30 25-30t25 30q-4-14-25-16-21 2-25 16z" fill="${p.hair}"/>`; }
   if (p.style === 'curly') { back = `<g fill="${p.hair}"><circle cx="-24" cy="-14" r="11"/><circle cx="24" cy="-14" r="11"/><circle cx="-26" cy="4" r="10"/><circle cx="26" cy="4" r="10"/></g>`; front = `<g fill="${p.hair}"><circle cx="-16" cy="-30" r="12"/><circle cx="0" cy="-36" r="13"/><circle cx="16" cy="-30" r="12"/></g>`; }
   const gl = p.glasses ? `<g fill="none" stroke="#1d2340" stroke-width="2.4"><circle cx="-10" cy="-6" r="7"/><circle cx="10" cy="-6" r="7"/><path d="M-3 -6h6"/></g>` : '';
-  return `<g transform="translate(${x} ${y}) scale(${s})">${back}<path d="M-40 70q0-34 40-34t40 34z" fill="${p.shirt}"/><rect x="-9" y="18" width="18" height="20" rx="6" fill="${p.skin}"/><ellipse cx="0" cy="-4" rx="26" ry="28" fill="${p.skin}"/>${front}<circle cx="-10" cy="-5" r="3.2" fill="#1d2340"/><circle cx="10" cy="-5" r="3.2" fill="#1d2340"/><ellipse cx="-17" cy="5" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><ellipse cx="17" cy="5" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><path d="M-7 9q7 6 14 0" stroke="#7a3b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${gl}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="bob bob-${name}">${back}<path d="M-40 70q0-34 40-34t40 34z" fill="${p.shirt}"/><rect x="-9" y="18" width="18" height="20" rx="6" fill="${p.skin}"/><ellipse cx="0" cy="-4" rx="26" ry="28" fill="${p.skin}"/>${front}<g class="eyes"><circle cx="-10" cy="-5" r="3.2" fill="#1d2340"/><circle cx="10" cy="-5" r="3.2" fill="#1d2340"/></g><ellipse cx="-17" cy="5" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><ellipse cx="17" cy="5" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><path d="M-7 9q7 6 14 0" stroke="#7a3b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${gl}</g></g>`;
 }
 const avatar = name => `<svg viewBox="-42 -46 84 116"><clipPath id="c${name}"><circle cx="0" cy="12" r="40"/></clipPath><circle cx="0" cy="12" r="40" fill="#e5edff"/><g clip-path="url(#c${name})">${person(name, 0, 4, .95)}</g></svg>`;
-function lights(w, y, amp){ let d = `M0 ${y} Q${w/2} ${y+amp} ${w} ${y}`, dots = ''; for (let i = 1; i < 9; i++) { const t = i / 9, xx = t * w, yy = (1-t)*(1-t)*y + 2*(1-t)*t*(y+amp) + t*t*y; dots += `<circle cx="${xx}" cy="${yy+4}" r="4" fill="#ffd96a"/><circle cx="${xx}" cy="${yy+4}" r="9" fill="#ffd96a" opacity=".25"/>`; } return `<path d="${d}" stroke="#20223f" stroke-width="2" fill="none"/>${dots}`; }
+function lights(w, y, amp){ let d = `M0 ${y} Q${w/2} ${y+amp} ${w} ${y}`, dots = ''; for (let i = 1; i < 9; i++) { const t = i / 9, xx = t * w, yy = (1-t)*(1-t)*y + 2*(1-t)*t*(y+amp) + t*t*y; dots += `<circle cx="${xx}" cy="${yy+4}" r="4" fill="#ffd96a"/><circle class="bulb" style="animation-delay:${(i*.18).toFixed(2)}s" cx="${xx}" cy="${yy+4}" r="9" fill="#ffd96a" opacity=".25"/>`; } return `<path d="${d}" stroke="#20223f" stroke-width="2" fill="none"/>${dots}`; }
 function skyline(w, base, col){ const b = [[0,60,30],[34,95,26],[64,70,34],[102,130,24],[130,85,30],[166,110,22],[192,64,36],[232,120,26],[262,80,30],[296,100,26],[326,70,34]]; return b.filter(r => r[0] < w).map(([x,h,ww]) => `<rect x="${x}" y="${base-h}" width="${ww}" height="${h}" fill="${col}"/>${h>90?`<g fill="#ffd96a" opacity=".55">${[0,1,2,3].map(k=>`<rect x="${x+5}" y="${base-h+12+k*18}" width="5" height="6"/><rect x="${x+ww-10}" y="${base-h+12+k*18}" width="5" height="6"/>`).join('')}</g>`:''}`).join(''); }
-const heroArt = () => `<svg viewBox="0 0 360 300"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f7a"/><stop offset=".55" stop-color="#8a4f9e"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient></defs><rect width="360" height="300" fill="url(#sk)"/><circle cx="290" cy="150" r="34" fill="#ffd0a0" opacity=".9"/>${skyline(360,200,'#3a2d63')}<rect y="196" width="360" height="30" fill="#4a6fd1"/><path d="M0 206h360M0 216h360" stroke="#7fa0ff" stroke-width="2" opacity=".5"/><rect y="226" width="360" height="74" fill="#e8c79a"/>${lights(360,30,40)}${person('Noa',110,232,1.1)}${person('Avi',250,236,1.1)}</svg>`;
+const heroArt = () => `<svg viewBox="0 0 360 300"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f7a"/><stop offset=".55" stop-color="#8a4f9e"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7be0"/><stop offset=".6" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ffd08a"/></linearGradient></defs><rect width="360" height="300" fill="url(#sk)"/><rect class="sky2" width="360" height="300" fill="url(#sk2)" opacity="0"/>${[[24,30],[70,18],[140,44],[200,22],[250,52],[320,26],[100,70],[300,80]].map(([x,y],k)=>`<circle class="star" style="animation-delay:${k*.4}s" cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}<g class="sun"><circle cx="290" cy="150" r="46" fill="#ffd0a0" opacity=".25"/><circle cx="290" cy="150" r="34" fill="#ffd0a0" opacity=".9"/></g><g class="cloud c1" fill="#fff" opacity=".55"><ellipse cx="0" cy="110" rx="26" ry="9"/><ellipse cx="16" cy="104" rx="16" ry="9"/></g><g class="cloud c2" fill="#fff" opacity=".4"><ellipse cx="0" cy="72" rx="20" ry="7"/><ellipse cx="12" cy="67" rx="12" ry="7"/></g><g class="plane"><g transform="translate(0 58) scale(.45)" fill="#fff"><path d="M0 0h40l10 -6h4l-5 8 5 8h-4l-10-6H0z"/><path d="M14 0l8-14h6l-4 14zM14 4l8 14h6l-4-14z"/></g></g>${skyline(360,200,'#3a2d63')}<rect y="196" width="360" height="30" fill="#4a6fd1"/><g class="waves"><path d="M-40 206h440M-40 216h440" stroke="#9fc0ff" stroke-width="2" stroke-dasharray="14 10" opacity=".6"/></g><rect y="226" width="360" height="74" fill="#e8c79a"/>${lights(360,30,40)}${person('Noa',110,232,1.1)}${person('Avi',250,236,1.1)}</svg>`;
 function scenArt(id){
   const W = 160, H = 96;
   if (id === 'cafe') return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fbe9d2"/><rect x="18" y="16" width="44" height="30" rx="3" fill="#bfe1ff" stroke="#fff" stroke-width="3"/><path d="M100 0v14M124 0v14M148 0v14" stroke="#333" stroke-width="2"/><path d="M93 14h14l-3 8h-8zM117 14h14l-3 8h-8zM141 14h14l-3 8h-8z" fill="#2f2f2f"/><circle cx="100" cy="24" r="3" fill="#ffd96a"/><circle cx="124" cy="24" r="3" fill="#ffd96a"/><circle cx="148" cy="24" r="3" fill="#ffd96a"/><rect x="84" y="40" width="34" height="18" rx="3" fill="#3b3b3b"/><circle cx="110" cy="49" r="3" fill="#ff8a3d"/><rect y="58" width="${W}" height="38" fill="#9a5b2e"/><rect y="58" width="${W}" height="6" fill="#b8733e"/><path d="M128 50h12v8h-12z" fill="#fff"/><path d="M140 52a3 3 0 0 1 0 5" stroke="#fff" stroke-width="2" fill="none"/></svg>`;
@@ -540,13 +592,29 @@ function draw(){
 
 /* ---------- telas ---------- */
 function vHero(){
-  const h = D.hero;
-  return `<div class="logo">${mascot('')}Rota Shalom</div>
-  <div class="hero">${heroArt()}<div class="chip">${esc(h.ep)}</div><div class="cap">${he(h.he)}<span>${esc(h.pt)}</span></div></div>
-  <div class="heroTxt"><div class="k">${esc(h.kicker)}</div><h1>${esc(h.title1)}<em>${esc(h.title2)}</em></h1><p>${esc(h.sub)}</p></div>
-  <button class="btn" data-a="next">${esc(h.cta)} <span class="pl">${I.playF}</span></button>
-  <p class="foot">Grátis · leva uns 3 minutos · funciona no celular</p>`;
+  const h = D.hero, L = 'אבגדהוזחטיכלמנסעפצקרשת';
+  const floaty = Array.from({length: 14}, (_, k) => `<span style="left:${(k * 7.3 + 3) % 96}%;font-size:${24 + (k * 7) % 26}px;animation-duration:${14 + (k * 5) % 12}s;animation-delay:-${(k * 3.1) % 18}s">${L[(k * 5) % L.length]}</span>`).join('');
+  return `<div class="floaty">${floaty}</div><div class="heroWrap"><div class="logo rise">${mascot('')}Rota Shalom</div>
+  <div class="hero rise" style="animation-delay:.1s">${heroArt()}<div class="chip">${esc(h.ep)}</div>
+  <button class="talk l" id="talkL" data-a="talk" data-s="l"></button><button class="talk r" id="talkR" data-a="talk" data-s="r"></button>
+  <div class="tap">${I.sound}toque no balão</div></div>
+  <div class="heroTxt"><div class="k rise" style="animation-delay:.25s">${esc(h.kicker)}</div><h1 class="rise" style="animation-delay:.4s">${esc(h.title1)}<em>${esc(h.title2)}</em></h1><p class="rise" style="animation-delay:.55s">${esc(h.sub)}</p></div>
+  <button class="btn pulse" data-a="next">${esc(h.cta)} <span class="pl">${I.playF}</span></button>
+  <p class="foot rise" style="animation-delay:.85s">Grátis · leva uns 3 minutos · funciona no celular</p></div>`;
 }
+const TALK = [['l', 'Noa', 'f', 'שָׁלוֹם!', 'Olá!'], ['r', 'Avi', 'm', 'מָה נִשְׁמָע?', 'Tudo bem?'], ['l', 'Noa', 'f', 'הַכֹּל בְּסֵדֶר!', 'Tudo ótimo!'], ['r', 'Avi', 'm', 'יֹפִי!', 'Que legal!'], ['l', 'Noa', 'f', 'תּוֹדָה', 'Obrigada!']];
+let talkT = 0, talkK = 0, talkCur = {};
+function talkLoop(){
+  clearTimeout(talkT);
+  const L = document.getElementById('talkL'), R = document.getElementById('talkR'); if (!L || !R) return;
+  const [side, who, v, h, pt] = TALK[talkK % TALK.length]; talkK++;
+  const el = side === 'l' ? L : R, other = side === 'l' ? R : L;
+  other.classList.remove('on');
+  el.classList.remove('on');
+  setTimeout(() => { el.innerHTML = `${he(h)}<small>${esc(pt)}</small>`; el.dataset.h = h; el.dataset.v = v; el.classList.add('on'); }, 250);
+  talkT = setTimeout(talkLoop, 2300);
+}
+
 const V = {
   sound: () => `${top()}${say('Antes de começar, ligue o som')}
     <button class="soundbox" data-a="replay" style="width:100%"><div class="ring">${I.spk}</div>${he(D.sound.he)}<small>${esc(D.sound.pt)}</small></button>
@@ -699,6 +767,7 @@ const A = {
   tile: b => tile(b),
   pa: b => { document.querySelectorAll('[data-a=pa]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); stepState.a = b; speak(EP[cur.i].pairs[+b.dataset.i][0]); if (stepState.b) pairChk(); },
   pb: b => { document.querySelectorAll('[data-a=pb]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); stepState.b = b; if (stepState.a) pairChk(); },
+  talk: b => { if (b.dataset.h) { speak(b.dataset.h, b.dataset.v); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); } },
   trailer: () => trailer(),
   toplans: () => { const v = $('#plans'); if (v) v.scrollIntoView({behavior: 'smooth', block: 'start'}); },
   reveal: () => { $('#vault').innerHTML = vaultHTML(1); stepState.flips = 0; },
@@ -749,6 +818,7 @@ function trailer(){
   clearTimeout(trT); showK();
 }
 const AFTER = {
+  hero: () => { talkK = 0; setTimeout(talkLoop, 900); },
   sound: () => setTimeout(() => speak(D.sound.he, 'f'), 250),
   name: () => { const n = $('#nm'); n.addEventListener('input', nameChk); nameChk(); },
   ep_nova: () => speak(EP[cur.i].he),
