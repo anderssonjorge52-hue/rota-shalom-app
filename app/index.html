@@ -306,6 +306,46 @@ function tick(){
 function burstAt(el, n){ if (!cx) return; if (!el || !el.getBoundingClientRect) return burst(innerWidth / 2, innerHeight / 2, n); const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n); }
 
 
+/* ---------- efeitos sonoros ----------
+   Gerados aqui como pequenos arquivos WAV e tocados por <audio>, que funciona mesmo com o iPhone no silencioso
+   (o Web Audio fica mudo nesse caso). */
+const SFX = (() => {
+  const RATE = 22050, cache = {};
+  const DEF = {
+    xp:   [[988, 0, .09, 'sq'], [1319, .08, .32, 'sq']],                 // moedinha
+    big:  [[784, 0, .1, 'sq'], [988, .08, .1, 'sq'], [1319, .16, .12, 'sq'], [1568, .26, .35, 'sq']],
+    ok:   [[660, 0, .12, 'tri'], [990, .09, .2, 'tri']],
+    bad:  [[220, 0, .14, 'saw'], [175, .12, .22, 'saw']],
+    star: [[784, 0, .14, 'tri'], [988, .12, .14, 'tri'], [1318, .24, .14, 'tri'], [1568, .36, .4, 'tri']],
+    tap:  [[880, 0, .06, 'tri']]
+  };
+  function wav(notes){
+    const len = Math.ceil(RATE * Math.max(...notes.map(n => n[1] + n[2])) + RATE * .05), buf = new Float32Array(len);
+    for (const [f, st, du, ty] of notes) {
+      const s0 = Math.floor(st * RATE), n = Math.floor(du * RATE);
+      for (let i = 0; i < n; i++) {
+        const t = i / RATE, ph = (f * t) % 1;
+        let v = ty === 'sq' ? (ph < .5 ? 1 : -1) * .5 + Math.sin(2 * Math.PI * f * t) * .5 : ty === 'saw' ? (2 * ph - 1) * .6 : 1 - 4 * Math.abs(ph - .5);
+        const env = Math.min(1, i / (RATE * .005)) * Math.exp(-4 * t / du);
+        buf[s0 + i] += v * env * .35;
+      }
+    }
+    const dv = new DataView(new ArrayBuffer(44 + len * 2)), w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, RATE, true); dv.setUint32(28, RATE * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, buf[i])) * 32767, true);
+    return URL.createObjectURL(new Blob([dv], {type: 'audio/wav'}));
+  }
+  function play(kind){
+    try {
+      if (typeof Audio === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return;
+      const url = cache[kind] || (cache[kind] = wav(DEF[kind] || DEF.tap));
+      const a = new Audio(url); a.volume = .55; const p = a.play(); if (p) p.catch(() => {});
+    } catch (e) {}
+  }
+  return { play };
+})();
+
 const COVER = {ep1:'airport',ep2:'cafe',ep3:'market',ep4:'street',ep5:'beach',ep6:'dinner',ep7:'jerusalem',ep8:'plane'};
 const today = () => new Date().toLocaleDateString('en-CA', {timeZone:'America/Sao_Paulo'});
 const dayBefore = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0,10); };
@@ -503,14 +543,7 @@ if (EMAIL) {
 
 /* ---------- som e voz ---------- */
 let actx = null;
-function beep(ok){
-  if (!S.settings.sfx) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = ok ? [660, 990] : [220, 180];
-    notes.forEach((f, i) => { const o = actx.createOscillator(), gn = actx.createGain(); o.frequency.value = f; o.type = ok ? 'sine' : 'square'; gn.gain.setValueAtTime(.08, actx.currentTime + i*.09); gn.gain.exponentialRampToValueAtTime(.001, actx.currentTime + i*.09 + .18); o.connect(gn).connect(actx.destination); o.start(actx.currentTime + i*.09); o.stop(actx.currentTime + i*.09 + .2); });
-  } catch (e) {}
-}
+function beep(ok){ if (S.settings.sfx) SFX.play(ok ? 'ok' : 'bad'); }
 let heVoice = null, warnedVoice = false;
 const MALE = ['Avi','Itai','Yossi'];
 const voiceOf = who => who ? (MALE.includes(who) ? 'm' : 'f') : (S.profile.gender_form || 'f');
@@ -546,7 +579,7 @@ function speak(text, slow, voice){
 function toast(msg){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 function xpFly(n, el){ const r = (el || app).getBoundingClientRect(); const d = document.createElement('div'); d.className = 'xpfly'; d.textContent = '+' + n + ' XP'; d.style.left = (r.left + r.width/2 - 30) + 'px'; d.style.top = (r.top + 10) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
 function confetti(){ rain(150); }
-async function award(n, src, el){ if (n > 0) { xpFly(n, el); burstAt(el, 30); } await Store.award(n, src); const x = document.querySelector('.xpill'); if (x && x.classList && x.classList.remove) { x.textContent = S.profile.xp + ' XP'; x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); } }
+async function award(n, src, el){ if (n > 0) { xpFly(n, el); burstAt(el, 30); if (S.settings.sfx) setTimeout(() => SFX.play(n >= 20 ? 'big' : 'xp'), 120); } await Store.award(n, src); const x = document.querySelector('.xpill'); if (x && x.classList && x.classList.remove) { x.textContent = S.profile.xp + ' XP'; x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); } }
 function checkAch(){
   const fresh = ACH.filter(a => !S.prog.ach.includes(a.id) && a.ok());
   fresh.forEach((a, i) => { Store.addAch(a.id); setTimeout(() => toast('Conquista: ' + a.t), 300 + i*2700); });

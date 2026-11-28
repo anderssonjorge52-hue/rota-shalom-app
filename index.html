@@ -428,6 +428,46 @@ function tick(){
 function burstAt(el, n){ if (!cx) return; if (!el || !el.getBoundingClientRect) return burst(innerWidth / 2, innerHeight / 2, n); const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n); }
 
 
+/* ---------- efeitos sonoros ----------
+   Gerados aqui como pequenos arquivos WAV e tocados por <audio>, que funciona mesmo com o iPhone no silencioso
+   (o Web Audio fica mudo nesse caso). */
+const SFX = (() => {
+  const RATE = 22050, cache = {};
+  const DEF = {
+    xp:   [[988, 0, .09, 'sq'], [1319, .08, .32, 'sq']],                 // moedinha
+    big:  [[784, 0, .1, 'sq'], [988, .08, .1, 'sq'], [1319, .16, .12, 'sq'], [1568, .26, .35, 'sq']],
+    ok:   [[660, 0, .12, 'tri'], [990, .09, .2, 'tri']],
+    bad:  [[220, 0, .14, 'saw'], [175, .12, .22, 'saw']],
+    star: [[784, 0, .14, 'tri'], [988, .12, .14, 'tri'], [1318, .24, .14, 'tri'], [1568, .36, .4, 'tri']],
+    tap:  [[880, 0, .06, 'tri']]
+  };
+  function wav(notes){
+    const len = Math.ceil(RATE * Math.max(...notes.map(n => n[1] + n[2])) + RATE * .05), buf = new Float32Array(len);
+    for (const [f, st, du, ty] of notes) {
+      const s0 = Math.floor(st * RATE), n = Math.floor(du * RATE);
+      for (let i = 0; i < n; i++) {
+        const t = i / RATE, ph = (f * t) % 1;
+        let v = ty === 'sq' ? (ph < .5 ? 1 : -1) * .5 + Math.sin(2 * Math.PI * f * t) * .5 : ty === 'saw' ? (2 * ph - 1) * .6 : 1 - 4 * Math.abs(ph - .5);
+        const env = Math.min(1, i / (RATE * .005)) * Math.exp(-4 * t / du);
+        buf[s0 + i] += v * env * .35;
+      }
+    }
+    const dv = new DataView(new ArrayBuffer(44 + len * 2)), w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, RATE, true); dv.setUint32(28, RATE * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, buf[i])) * 32767, true);
+    return URL.createObjectURL(new Blob([dv], {type: 'audio/wav'}));
+  }
+  function play(kind){
+    try {
+      if (typeof Audio === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return;
+      const url = cache[kind] || (cache[kind] = wav(DEF[kind] || DEF.tap));
+      const a = new Audio(url); a.volume = .55; const p = a.play(); if (p) p.catch(() => {});
+    } catch (e) {}
+  }
+  return { play };
+})();
+
 /* ---------- áudio ---------- */
 const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const player = new Audio();
@@ -440,13 +480,7 @@ function speak(text, voice, slow){
   let fell = false; const fb = () => { if (!fell) { fell = true; tts(text, slow); } };
   try { player.pause(); player.onerror = fb; player.src = CONFIG.audio + voice + '_' + fnv(voice + '|' + text) + '.mp3'; player.playbackRate = slow ? .7 : 1; if ('preservesPitch' in player) player.preservesPitch = true; const p = player.play(); if (p) p.catch(e => { if (e && e.name !== 'AbortError') fb(); }); } catch (e) { fb(); }
 }
-function sfx(kind){
-  if (muted) return;
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
-    const notes = kind === 'ok' ? [[660,0],[990,.09]] : kind === 'bad' ? [[220,0],[180,.12]] : kind === 'star' ? [[784,0],[988,.1],[1318,.2]] : [[880,0]];
-    notes.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = kind === 'bad' ? 'square' : 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.12, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .22); o.connect(g); g.connect(AC.destination); o.start(t + d); o.stop(t + d + .25); });
-  } catch (e) {}
-}
+function sfx(kind){ if (!muted) SFX.play(kind); }
 
 /* ---------- estado ---------- */
 const S = {xp: 0, combo: 0, maxCombo: 0, errors: 0, words: 0, scen: null, level: null, name: '', gender: '', stack: [], slow: false};
@@ -456,14 +490,15 @@ let cur = {phase: 'hero', i: 0};
 const fill = t => String(t || '').replace(/\{nome\}/g, S.name || 'você').replace(/\{brasileiro\}/g, S.gender === 'm' ? 'brasileiro' : 'brasileira');
 function track(ev, data){ try { if (window.fbq) fbq('track', ev, data || {}); } catch (e) {} }
 
-function addXP(n, el){
+function addXP(n, el, quiet){
+  if (!quiet) sfx(n >= 15 ? 'big' : 'xp');
   S.xp += n; const x = $('.xp'); if (!x) return;
   x.textContent = S.xp + ' XP'; x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump');
   const p = document.createElement('span'); p.className = 'plus'; p.textContent = '+' + n; x.appendChild(p); setTimeout(() => p.remove(), 1100);
   burstAt(el || x, 26);
 }
 function setCombo(){ const c = $('.combo'); if (!c) return; if (S.combo >= 2) { c.classList.add('on'); c.querySelector('b').textContent = S.combo + 'X'; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } else c.classList.remove('on'); }
-function right(el){ S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); sfx('ok'); addXP(5 + Math.min(S.combo, 10), el); setCombo(); }
+function right(el){ S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); addXP(5 + Math.min(S.combo, 10), el); setCombo(); }
 function wrong(el){ S.combo = 0; S.errors++; sfx('bad'); setCombo(); if (el) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); } }
 
 function top(dark){
@@ -643,7 +678,7 @@ const A = {
     document.querySelectorAll('[data-a=lopt]').forEach((x, k) => { x.classList.add('lock'); if (k === L.answer) x.classList.add('ok'); });
     if (!ok) b.classList.add('bad');
     const fb = $('#lfb'); fb.className = 'fb'; fb.innerHTML = hint(ok ? L.ok : L.bad);
-    speak(LAB.find(D.lab.target).he, 'f'); addXP(5, b); sfx(ok ? 'ok' : 'bad'); $('#lgo').disabled = false;
+    speak(LAB.find(D.lab.target).he, 'f'); addXP(5, b, !ok); if (!ok) sfx('bad'); $('#lgo').disabled = false;
   },
   labc: b => { stepState.c = b.dataset.k; labUpd(b); },
   labv: b => { stepState.v = b.dataset.k; labUpd(b); },
