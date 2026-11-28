@@ -451,6 +451,7 @@ body{background:transparent}
 .heroTxt h1 em{white-space:nowrap;font-size:clamp(23px,7.2vw,32px);min-height:1.2em}
 .heroTxt h1 em:after{content:"";display:inline-block;width:3px;height:.95em;margin-left:3px;vertical-align:-.1em;background:var(--blue);border-radius:2px;animation:caret .8s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
+.sndhint{display:flex;align-items:center;gap:6px;justify-content:center;font:800 12.5px Nunito;color:var(--blue);background:#e8efff;border-radius:99px;padding:6px 12px;margin:-4px auto 12px;width:max-content;max-width:100%}.sndhint svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -643,7 +644,7 @@ function sfx(kind){ if (!muted) SFX.play(kind); }
 
 /* ---------- estado ---------- */
 const S = {xp: 0, combo: 0, maxCombo: 0, errors: 0, words: 0, scen: null, level: null, name: '', gender: '', stack: [], slow: false};
-const PRE = ['sound','scen','chars','level','letters','lab','phrases','name'];
+const PRE = ['scen','chars','letters','lab','phrases','name'];  // teste de som e nível saíram para encurtar o começo
 const EP = D.episode.steps;
 let cur = {phase: 'hero', i: 0};
 const fill = t => String(t || '').replace(/\{nome\}/g, S.name || 'você').replace(/\{brasileiro\}/g, S.gender === 'm' ? 'brasileiro' : 'brasileira');
@@ -718,7 +719,7 @@ const J = (() => {
 })();
 function telaAtual(){
   if (cur.phase === 'hero') return ['hero', 0];
-  if (cur.phase === 'pre') return ['pre:' + PRE[cur.i], 1 + cur.i];
+  if (cur.phase === 'pre') return ['pre:' + PRE[cur.i], {sound: 1, scen: 2, chars: 3, level: 4, letters: 5, lab: 6, phrases: 7, name: 8}[PRE[cur.i]] || 9];
   if (cur.phase === 'ep') return ['ep:' + (cur.i + 1) + ':' + EP[cur.i].type, 10 + cur.i];
   return [cur.phase, cur.phase === 'end' ? 60 : 70];
 }
@@ -827,7 +828,7 @@ const V = {
     <div class="check">${I.check}Aumente o volume do aparelho</div><div class="check">${I.check}Tire o celular do modo silencioso</div>
     <button class="btn" data-a="soundok" style="margin-top:14px">Estou ouvindo, continuar</button>
     <p class="center muted small" style="margin-top:12px">Não ouviu? Aumente o volume e toque na voz de novo.</p>`,
-  scen: () => `${top()}${say('Onde você quer usar hebraico primeiro?')}
+  scen: () => `${top()}${say('Onde você quer usar hebraico primeiro?')}<div class="sndhint">${I.sound}Deixe o som ligado: tem voz em hebraico</div>
     <div class="grid2">${D.scenarios.map((s, i) => `<button class="scen" data-a="scen" data-i="${i}">${scenArt(s.id)}<span>${esc(s.label)}</span></button>`).join('')}</div>`,
   chars: () => `${top()}<span class="tag">${I.sound}No app: vozes em hebraico</span><h2 class="h1">Ouça os personagens falando</h2><p class="sub">Cada um tem a própria voz. Toque em um personagem para ouvir.</p>
     <div class="chars">${D.chars.map((c, i) => `<button class="ch" data-a="char" data-i="${i}">${avatar(c.name)}<b>${esc(c.name)}</b>${he(c.he)}<small>${esc(c.pt)}</small><div class="eq"><i></i><i></i><i></i><i></i></div></button>`).join('')}</div>
@@ -1028,6 +1029,7 @@ function trailer(){
 const AFTER = {
   hero: () => heroShow(0),
   sound: () => setTimeout(() => speak(D.sound.he, 'f'), 250),
+  scen: () => setTimeout(() => speak(D.sound.he, 'f'), 300),
   name: () => { const n = $('#nm'); n.addEventListener('input', nameChk); nameChk(); },
   ep_nova: () => speak(EP[cur.i].he),
   ep_intro: () => speak(EP[cur.i].he),
