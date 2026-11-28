@@ -452,6 +452,35 @@ body{background:transparent}
 .heroTxt h1 em:after{content:"";display:inline-block;width:3px;height:.95em;margin-left:3px;vertical-align:-.1em;background:var(--blue);border-radius:2px;animation:caret .8s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
 .sndhint{display:flex;align-items:center;gap:6px;justify-content:center;font:800 12.5px Nunito;color:var(--blue);background:#e8efff;border-radius:99px;padding:6px 12px;margin:-4px auto 12px;width:max-content;max-width:100%}.sndhint svg{width:16px;height:16px}
+
+.phprog{display:flex;align-items:center;gap:6px;margin:6px 0 14px}.phprog i{width:26px;height:8px;border-radius:9px;background:#e3e7f3;transition:background .3s}.phprog i.on{background:var(--green,#16a06f)}.phprog span{font:800 12.5px Nunito;color:var(--muted);margin-left:6px}
+.ph2{position:relative;display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 3px 0 var(--line);transition:border-color .2s,box-shadow .2s,transform .2s}
+.ph2.playing{border-color:var(--blue);box-shadow:0 0 0 4px #dfe8ff,0 3px 0 #b9cbff;transform:translateY(-2px)}
+.ph2.heard{border-color:#bfe8d4}
+.phplay{width:58px;height:58px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #1340a8;position:relative;cursor:pointer}
+.phplay:active{transform:translateY(3px);box-shadow:0 1px 0 #1340a8}
+.phplay svg{width:26px;height:26px}
+.phplay .eq,.phplay .spin{display:none}
+.ph2.playing .phplay svg,.ph2.loading .phplay svg{display:none}
+.ph2.playing .phplay .eq{display:flex;gap:3px;align-items:flex-end;height:22px}
+.phplay .eq i{width:5px;background:#fff;border-radius:3px;animation:eqb .7s ease-in-out infinite}.phplay .eq i:nth-child(2){animation-delay:-.25s}.phplay .eq i:nth-child(3){animation-delay:-.5s}
+@keyframes eqb{0%,100%{height:6px}50%{height:22px}}
+.ph2.loading .phplay .spin{display:block;width:24px;height:24px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.phtx{min-width:0}
+.phhe{font-size:25px;font-weight:600;text-align:right;line-height:1.35}
+.phhe span,.phtr span{border-radius:6px;padding:0 2px;transition:background .15s,color .15s}
+.phhe span.lit{background:#fff1b8;color:#1d2340}
+.phtr{margin-top:6px;font:800 16px Nunito;color:var(--blue)}.phtr small{display:block;font:700 11px Nunito;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.phtr span.lit{background:#dfe8ff}
+.phpt{margin-top:6px;font:800 15px Nunito;color:var(--ink,#1d2340)}
+.phbt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini2{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:800 13px Nunito;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
+.mini2 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.mini2.on{border-color:#f5c542;color:#8a6200;background:#fff8dc}.mini2.on svg{fill:var(--gold);stroke:var(--gold)}
+.phok2{position:absolute;bottom:12px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--green,#16a06f);color:#fff;display:none;place-items:center}.phok2 svg{width:14px;height:14px}
+.ph2.heard .phok2{display:grid;animation:popin .4s cubic-bezier(.3,1.6,.5,1) both}
+.btn.pulse2{animation:pulseBtn 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -630,15 +659,34 @@ ${person('Noa',110,232,1.1)}${person('Avi',250,236,1.1)}<g class="bag"><rect x="
 
 /* ---------- áudio ---------- */
 const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
-const player = new Audio();
 let muted = false, AC = null;
 function tts(text, slow){ try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'he-IL'; u.rate = slow ? .6 : .9; const v = speechSynthesis.getVoices().find(v => /^he|iw/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} }
-function speak(text, voice, slow){
-  if (muted || !text) return;
+/* áudio: cada frase é baixada antes (cache) para tocar na hora do toque */
+const AUD = new Map();
+let tocando = null;
+function audUrl(text, voice){ return CONFIG.audio + voice + '_' + fnv(voice + '|' + text) + '.mp3'; }
+function audEl(text, voice){
+  const u = audUrl(text, voice); let a = AUD.get(u);
+  if (!a) { a = new Audio(); a.preload = 'auto'; a.src = u; AUD.set(u, a); try { a.load(); } catch (e) {} }
+  return a;
+}
+function preload(list){ if (!CONFIG.audio) return; (list || []).forEach(([t, v]) => { if (t) audEl(t, v || S.gender || 'f'); }); }
+function speak(text, voice, slow, on){
+  on = on || (() => {});
+  if (muted || !text) return on('end');
   voice = voice || S.gender || 'f';
-  if (!CONFIG.audio) return tts(text, slow);
-  let fell = false; const fb = () => { if (!fell) { fell = true; tts(text, slow); } };
-  try { player.pause(); player.onerror = fb; player.src = CONFIG.audio + voice + '_' + fnv(voice + '|' + text) + '.mp3'; player.playbackRate = slow ? .7 : 1; if ('preservesPitch' in player) player.preservesPitch = true; const p = player.play(); if (p) p.catch(e => { if (e && e.name !== 'AbortError') fb(); }); } catch (e) { fb(); }
+  if (!CONFIG.audio) { tts(text, slow); return on('end'); }
+  if (tocando) { try { tocando.pause(); } catch (e) {} }
+  const a = audEl(text, voice); tocando = a;
+  let fell = false; const fb = () => { if (fell) return; fell = true; on('end'); tts(text, slow); };
+  a.onerror = fb; a.onended = () => { if (tocando === a) tocando = null; on('end'); };
+  a.ontimeupdate = () => { if (a.duration) on('time', a.currentTime / a.duration); };
+  a.onplaying = () => on('play');
+  try {
+    if (a.readyState < 3) on('load');
+    a.currentTime = 0; a.playbackRate = slow ? .7 : 1; if ('preservesPitch' in a) a.preservesPitch = true;
+    const p = a.play(); if (p) p.catch(e => { if (e && e.name !== 'AbortError') fb(); });
+  } catch (e) { fb(); }
 }
 function sfx(kind){ if (!muted) SFX.play(kind); }
 
@@ -723,6 +771,38 @@ function telaAtual(){
   if (cur.phase === 'ep') return ['ep:' + (cur.i + 1) + ':' + EP[cur.i].type, 10 + cur.i];
   return [cur.phase, cur.phase === 'end' ? 60 : 70];
 }
+
+let phHeard = new Set();
+function playPhrase(i, slow, done){
+  const p = D.scenarios[S.scen || 0].phrases[i], card = document.getElementById('ph' + i); if (!p || !card) return;
+  document.querySelectorAll('.ph2.playing,.ph2.loading').forEach(c => { c.classList.remove('playing', 'loading'); c.querySelectorAll('.lit').forEach(x => x.classList.remove('lit')); });
+  const hw = [...card.querySelectorAll('.phhe span')], tw = [...card.querySelectorAll('.phtr span')], par = card.dataset.par === '1';
+  const lite = k => { hw.forEach((x, j) => x.classList.toggle('lit', par ? j === k : k >= 0)); tw.forEach((x, j) => x.classList.toggle('lit', par ? j === k : k >= 0)); };
+  speak(p.he, 'f', slow, (ev, frac) => {
+    if (ev === 'load') card.classList.add('loading');
+    else if (ev === 'play') { card.classList.remove('loading'); card.classList.add('playing'); lite(0); }
+    else if (ev === 'time') lite(Math.min(hw.length - 1, Math.floor(frac * hw.length * 1.08)));
+    else if (ev === 'end') {
+      card.classList.remove('playing', 'loading'); lite(-2);
+      if (!phHeard.has(i)) {
+        phHeard.add(i); card.classList.add('heard'); addXP(5, card.querySelector('.phplay'));
+        const pr = document.getElementById('phprog'), n = D.scenarios[S.scen || 0].phrases.length;
+        if (pr) { pr.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j < phHeard.size)); pr.querySelector('span').textContent = phHeard.size + ' de ' + n + ' ouvidas'; }
+        if (phHeard.size === n) { const g = document.getElementById('phgo'); if (g) g.classList.add('pulse2'); }
+      }
+      if (done) done();
+    }
+  });
+}
+
+function preloadAhead(){
+  try {
+    if (cur.phase === 'hero') preload([[D.sound.he, 'f']].concat(D.chars.map(c => [c.he, c.v])));
+    if (cur.phase === 'pre' && S.scen != null) preload(D.scenarios[S.scen].phrases.map(p => [p.he, 'f']));
+    const base = cur.phase === 'ep' ? cur.i : cur.phase === 'pre' && PRE[cur.i] === 'name' ? 0 : -1;
+    if (base >= 0) for (let k = base; k < Math.min(EP.length, base + 3); k++) { const st = EP[k]; if (st.he) preload([[st.he, st.type === 'fala' ? (st.who === 'Avi' ? 'm' : 'f') : null]]); }
+  } catch (e) {}
+}
 /* ---------- navegação ---------- */
 function go(phase, i){ S.stack.push({...cur}); cur = {phase, i}; draw(); }
 function next(){
@@ -747,6 +827,7 @@ function draw(){
   const h = AFTER[cur.phase === 'pre' ? PRE[cur.i] : cur.phase === 'ep' ? 'ep_' + EP[cur.i].type : cur.phase];
   if (h) h();
   J.tela(...telaAtual());
+  preloadAhead();
 }
 
 /* ---------- telas ---------- */
@@ -846,9 +927,19 @@ const V = {
     <div class="lbl">Consoante</div><div class="row">${L.cons.map(c => { const k = LAB.cons(c); return `<button class="k" data-a="labc" data-k="${c}">${he(k.he)}<small>${esc(k.tr)}</small></button>`; }).join('')}</div>
     <div class="lbl">Vogal</div><div class="row">${L.vow.map(v => { const k = LAB.vow(v); return `<button class="k" data-a="labv" data-k="${v}">${he('◌' + k.mark)}<small>${esc(k.tr)}</small></button>`; }).join('')}</div></div>
     <div class="fb" id="labfb" style="margin-top:14px"></div><button class="btn" data-a="next" id="labgo" disabled>Continuar</button>`; },
-  phrases: () => { const s = D.scenarios[S.scen || 0]; return `${top()}<span class="tag">${I.chat}No app: frases</span><h2 class="h1">Frases prontas: ${esc(s.label.toLowerCase())}</h2><p class="sub">Toque para ouvir e salve na estrela. No app são 29 frases do dia a dia.</p>
-    ${s.phrases.map((p, i) => `<div class="ph"><div>${he(p.he)}<small>${esc(p.tr)}</small><b>${esc(p.pt)}</b></div><div class="acts"><button class="round" data-a="php" data-i="${i}" aria-label="Ouvir">${I.spk}</button><button class="starb" data-a="star" aria-label="Salvar">${I.star}</button></div></div>`).join('')}
-    <button class="btn" data-a="phok">Continuar</button>`; },
+  phrases: () => { const s = D.scenarios[S.scen || 0]; return `${top()}${say('Ouça, repita em voz alta e veja o que significa.')}
+    <h2 class="h1" style="margin-top:4px">Frases prontas: ${esc(s.label.toLowerCase())}</h2>
+    <div class="phprog" id="phprog">${s.phrases.map(() => '<i></i>').join('')}<span>0 de ${s.phrases.length} ouvidas</span></div>
+    ${s.phrases.map((p, i) => { const hw = p.he.split(/\s+/), tw = p.tr.split(/\s+/), par = hw.length === tw.length;
+      return `<div class="ph2" id="ph${i}" data-par="${par ? 1 : 0}"><button class="phplay" data-a="php" data-i="${i}" aria-label="Ouvir">${I.spk}<span class="eq"><i></i><i></i><i></i></span><span class="spin"></span></button>
+      <div class="phtx"><div class="he phhe">${hw.map(w => `<span>${esc(w)}</span>`).join(' ')}</div>
+      <div class="phtr"><small>como se fala</small> ${tw.map(w => `<span>${esc(w)}</span>`).join(' ')}</div>
+      <div class="phpt">${esc(p.pt)}</div>
+      <div class="phbt"><button class="mini2" data-a="phslow" data-i="${i}">🐢 Devagar</button><button class="mini2 starb2" data-a="star">${I.star} Salvar</button></div></div>
+      <span class="phok2">${I.check}</span></div>`; }).join('')}
+    <button class="pill" data-a="phall" style="margin:2px auto 12px;display:flex">${I.sound}Ouvir as ${s.phrases.length} em sequência</button>
+    <button class="btn" data-a="phok" id="phgo">Continuar</button>
+    <p class="center muted small" style="margin-top:10px">No app são 29 frases do dia a dia, todas com voz.</p>`; },
   name: () => `${top()}${say('Agora é sua vez. Como você quer ser chamado na história?')}
     <label class="f" for="nm">Seu nome ou apelido</label><input class="t" id="nm" maxlength="20" autocomplete="given-name" value="${esc(S.name)}" placeholder="Ex.: Ana">
     <label class="f" style="margin-top:16px">Em hebraico, muita frase muda para homem ou mulher. Você é:</label>
@@ -942,10 +1033,10 @@ let stepState = {};
 const A = {
   next: () => next(),
   back: () => back(),
-  mute: b => { muted = !muted; b.innerHTML = muted ? I.spkOff : I.spk; if (muted) player.pause(); },
+  mute: b => { muted = !muted; b.innerHTML = muted ? I.spkOff : I.spk; if (muted && tocando) tocando.pause(); },
   replay: () => speak(D.sound.he, 'f'),
   soundok: b => { addXP(5, b); setTimeout(next, 450); },
-  scen: b => { S.scen = +b.dataset.i; b.classList.add('sel'); addXP(5, b); setTimeout(next, 550); },
+  scen: b => { S.scen = +b.dataset.i; preload(D.scenarios[S.scen].phrases.map(p => [p.he, 'f'])); b.classList.add('sel'); addXP(5, b); setTimeout(next, 550); },
   char: b => { const c = D.chars[+b.dataset.i]; document.querySelectorAll('.ch').forEach(x => x.classList.remove('playing')); b.classList.add('playing'); speak(c.he, c.v, $('#slow') && $('#slow').checked); setTimeout(() => b.classList.remove('playing'), 1800); },
   level: b => { S.level = +b.dataset.i; b.classList.add('ok'); addXP(5, b); setTimeout(next, 500); },
   lopt: b => {
@@ -957,8 +1048,10 @@ const A = {
   },
   labc: b => { stepState.c = b.dataset.k; labUpd(b); },
   labv: b => { stepState.v = b.dataset.k; labUpd(b); },
-  php: b => { const p = D.scenarios[S.scen || 0].phrases[+b.dataset.i]; speak(p.he, 'f'); },
-  star: b => { b.classList.toggle('on'); if (b.classList.contains('on')) { sfx('tap'); burstAt(b, 14); } },
+  php: b => playPhrase(+b.dataset.i, false),
+  phslow: b => playPhrase(+b.dataset.i, true),
+  phall: () => { let k = 0; const n = D.scenarios[S.scen || 0].phrases.length; const go = () => { if (k < n && cur.phase === 'pre' && PRE[cur.i] === 'phrases') playPhrase(k++, false, () => setTimeout(go, 500)); }; go(); },
+  star: b => { b.classList.toggle('on'); if (b.classList.contains('starb2')) b.lastChild.textContent = b.classList.contains('on') ? ' Salva' : ' Salvar'; if (b.classList.contains('on')) { sfx('tap'); burstAt(b, 14); } },
   phok: b => { addXP(10, b); setTimeout(next, 450); },
   gen: b => { S.gender = b.dataset.g; document.querySelectorAll('[data-a=gen]').forEach(x => x.classList.toggle('ok', x === b)); nameChk(); },
   nameok: () => { S.name = $('#nm').value.trim().replace(/\s+/g, ' ').slice(0, 20); track('Lead'); next(); },
@@ -1030,6 +1123,7 @@ const AFTER = {
   hero: () => heroShow(0),
   sound: () => setTimeout(() => speak(D.sound.he, 'f'), 250),
   scen: () => setTimeout(() => speak(D.sound.he, 'f'), 300),
+  phrases: () => { phHeard = new Set(); },
   name: () => { const n = $('#nm'); n.addEventListener('input', nameChk); nameChk(); },
   ep_nova: () => speak(EP[cur.i].he),
   ep_intro: () => speak(EP[cur.i].he),
