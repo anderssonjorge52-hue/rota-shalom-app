@@ -64,6 +64,7 @@ p{margin:6px 0}
 .field:focus{outline:none;border-color:var(--blue)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* temporada */
+.nuvem{font-weight:700;color:var(--good,#16a06f)}.nuvem.erro{color:var(--bad,#d33)}.nuvem.pend,.nuvem.sync{color:var(--muted,#667)}
 .stop .soonov{background:#0d1433b3}.stop .soonov b{background:var(--gold);color:#3b2a00;font:800 12px Nunito;border-radius:99px;padding:4px 10px}.stop.soon{opacity:.92}
 .season{background:linear-gradient(135deg,var(--dark2),var(--dark));color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden}
 .season h1{color:#fff;font-size:25px;padding-right:70px}
@@ -389,6 +390,7 @@ const fill = s => String(s ?? '').replaceAll('{nome}', S.profile.display_name ||
 const T = v => esc(fill(g(v)));
 
 const I = {
+  cloud:'<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path fill="currentColor" d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg>',
   flame:'<svg viewBox="0 0 24 24"><path fill="#ff7a1a" d="M12 2s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s0 3 2 4c0-5 2-10 2-10z"/><path fill="#ffd166" d="M12 13s3 2 3 5a3 3 0 0 1-6 0c0-2 3-5 3-5z"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
   speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
@@ -447,7 +449,8 @@ function localAward(n){
 
 const Local = {
   key:'rota_shalom_demo_v1',
-  save(){ try { localStorage.setItem(this.key, JSON.stringify({profile:S.profile, prog:S.prog})); } catch (e) {} },
+  saveRaw(){ try { localStorage.setItem(this.key, JSON.stringify({profile:S.profile, prog:S.prog})); } catch (e) {} },
+  save(){ this.saveRaw(); if (window.__nuvem) window.__nuvem.agenda(); },
   async load(){
     try { const d = JSON.parse(localStorage.getItem(this.key) || 'null'); if (d) { S.profile = {...DEFAULT_PROFILE, ...d.profile}; Object.assign(S.prog, d.prog); } } catch (e) {}
     S.access = true; rollDay();
@@ -462,7 +465,7 @@ const Local = {
   async addAch(id){ if (!S.prog.ach.includes(id)) S.prog.ach.push(id); this.save(); },
   async getEpisode(id){ return CONTENT.episodes.find(e => e.id === id); },
   async league(){ return [{display_name:S.profile.display_name || 'Você', xp:S.profile.xp, is_me:true}]; },
-  async reset(){ try { localStorage.removeItem(this.key); } catch (e) {} location.reload(); }
+  async reset(){ if (window.__nuvem && window.__nuvem.ok()) await window.__nuvem.push({substituir:true, dados:{v:1, profile:{...DEFAULT_PROFILE}, prog:{eps:{},letters:{},review:{},favs:[],ach:[],todayXp:0,todayDate:today()}}}); try { localStorage.removeItem(this.key); } catch (e) {} location.reload(); }
 };
 
 const Supa = {
@@ -534,6 +537,7 @@ const Supa = {
   async logout(){ this.saveSess(null); location.reload(); }
 };
 const Store = CONFIG.demo ? Local : Supa;
+window.__store = Store;  // usado pelos testes automáticos
 
 /* ---------- login só com o e-mail da compra (CONFIG.login === 'email') ---------- */
 const EMAIL = CONFIG.login === 'email';
@@ -563,7 +567,7 @@ if (EMAIL) {
   Local.load = async function(){
     await baseLoad();
     const c = Acesso.cache(); S.access = !!(c && c.ok && c.email === Acesso.email);
-    Acesso.refresh().then(() => { if (typeof view !== 'undefined' && view === 'home') render('home'); });
+    Acesso.refresh().then(() => { if (S.access && window.__nuvem && window.__nuvem.status === 'off') window.__nuvem.pull().then(() => { if (typeof view !== 'undefined' && ['home', 'profile'].includes(view)) render(view); }); else if (typeof view !== 'undefined' && view === 'home') render('home'); });
   };
   Local.getEpisode = async function(id){
     const local = CONTENT.episodes.find(e => e.id === id);
@@ -572,6 +576,70 @@ if (EMAIL) {
     const ep = await Acesso.rpc('episodio_por_email', {p_email:Acesso.email, p_id:id});
     if (ep) S.epCache[id] = ep;
     return ep;
+  };
+}
+
+/* ---------- progresso na nuvem (pelo e-mail da compra) ---------- */
+const Nuvem = {
+  status: 'off', at: 0, timer: null, busy: null, again: false,
+  ok(){ return EMAIL && !!Acesso.email && !!S.access; },
+  snap(){ return {v:1, profile:S.profile, prog:S.prog}; },
+  merge(a, b){
+    const A = a.profile || {}, B = b.profile || {}, pa = a.prog || {}, pb = b.prog || {};
+    const bWins = (B.xp || 0) > (A.xp || 0), M = bWins ? B : A, MP = bWins ? pb : pa;
+    const stats = {}; for (const k of new Set([...Object.keys(A.stats || {}), ...Object.keys(B.stats || {})])) { const x = (A.stats || {})[k], y = (B.stats || {})[k]; stats[k] = typeof x === 'number' || typeof y === 'number' ? Math.max(+x || 0, +y || 0) : !!(x || y); }
+    const la = A.last_active_date || '', lb = B.last_active_date || '';
+    const profile = {...DEFAULT_PROFILE, ...M, xp:Math.max(A.xp || 0, B.xp || 0), streak_best:Math.max(A.streak_best || 0, B.streak_best || 0),
+      onboarded:!!(A.onboarded || B.onboarded), display_name:M.display_name || A.display_name || B.display_name || '', stats,
+      last_active_date:(la > lb ? la : lb) || null, streak_current:la === lb ? Math.max(A.streak_current || 0, B.streak_current || 0) : (la > lb ? A.streak_current : B.streak_current) || 0};
+    if (!M.onboarded) { const o = A.onboarded ? A : B; if (o.onboarded) Object.assign(profile, {gender_form:o.gender_form, goal:o.goal, daily_goal_xp:o.daily_goal_xp, display_name:profile.display_name || o.display_name}); }
+    const eps = {}; for (const k of new Set([...Object.keys(pa.eps || {}), ...Object.keys(pb.eps || {})])) { const x = (pa.eps || {})[k] || {}, y = (pb.eps || {})[k] || {}; eps[k] = {...x, ...y, stars:Math.max(x.stars || 0, y.stars || 0), best:Math.max(x.best || 0, y.best || 0), attempts:Math.max(x.attempts || 0, y.attempts || 0)}; }
+    const letters = {}; for (const k of new Set([...Object.keys(pa.letters || {}), ...Object.keys(pb.letters || {})])) letters[k] = Math.max((pa.letters || {})[k] ?? -1, (pb.letters || {})[k] ?? -1);
+    const da = pa.todayDate || '', db = pb.todayDate || '';
+    const prog = {eps, letters, review:{...(MP.review || {})}, favs:[...new Set([...(pa.favs || []), ...(pb.favs || [])])], ach:[...new Set([...(pa.ach || []), ...(pb.ach || [])])],
+      todayDate:da > db ? da : db, todayXp:da === db ? Math.max(pa.todayXp || 0, pb.todayXp || 0) : (da > db ? pa.todayXp : pb.todayXp) || 0};
+    return {profile, prog};
+  },
+  apply(d){ if (!d || !d.profile) return; const m = this.merge(this.snap(), d); S.profile = m.profile; S.prog = m.prog; rollDay(); Local.saveRaw(); },
+  async pull(){
+    if (!this.ok()) return false;
+    this.status = 'sync';
+    try { const r = await Acesso.rpc('ler_progresso', {p_email:Acesso.email}); if (r && r.dados) this.apply(r.dados); await this.push(); return true; }
+    catch (e) { this.status = 'erro'; return false; }
+  },
+  agenda(){ if (!this.ok()) return; this.status = 'pend'; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 2500); },
+  async push(opts = {}){
+    if (!this.ok()) return;
+    clearTimeout(this.timer);
+    if (this.busy) { this.again = true; return this.busy; }
+    this.busy = (async () => {
+      for (let tent = 0; tent < 3; tent++) {
+        try {
+          const r = await fetch(CONFIG.url + '/rest/v1/rpc/salvar_progresso', {method:'POST', keepalive:!!opts.keep, headers:{apikey:CONFIG.key, Authorization:'Bearer ' + CONFIG.key, 'Content-Type':'application/json'},
+            body:JSON.stringify({p_email:Acesso.email, p_dados:opts.dados || this.snap(), p_substituir:!!opts.substituir})});
+          if (!r.ok) throw new Error('http ' + r.status);
+          const j = await r.json();
+          if (j && j.conflito) { this.apply(j.dados); if (typeof view !== 'undefined' && ['home', 'profile'].includes(view)) render(view); continue; }
+          this.status = 'ok'; this.at = Date.now(); return true;
+        } catch (e) { this.status = 'erro'; return false; }
+      }
+    })();
+    try { return await this.busy; } finally { this.busy = null; if (this.again) { this.again = false; this.push(); } }
+  },
+  label(){ const m = Math.round((Date.now() - this.at) / 60000);
+    return this.status === 'ok' ? `Salvo na nuvem ${m < 1 ? 'agora há pouco' : 'há ' + m + ' min'}` : this.status === 'erro' ? 'Sem conexão: fica salvo no aparelho e vai para a nuvem quando a internet voltar' : 'Salvando na nuvem…'; }
+};
+window.__nuvem = Nuvem;
+if (EMAIL) {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Nuvem.status === 'pend') Nuvem.push({keep:true}); });
+  window.addEventListener('online', () => { if (Nuvem.status === 'erro' || Nuvem.status === 'pend') Nuvem.push(); });
+  const loadComAcesso = Local.load;
+  Local.load = async function(){
+    await loadComAcesso.call(Local);
+    if (Acesso.email && S.access) {
+      const antes = JSON.stringify(S.prog.eps) + S.profile.xp;
+      Nuvem.pull().then(() => { if (JSON.stringify(S.prog.eps) + S.profile.xp !== antes && typeof view !== 'undefined' && ['home', 'profile'].includes(view)) render(view); });
+    }
   };
 }
 
@@ -953,7 +1021,7 @@ V.profile = () => {
   return `${topbar()}<main class="stack"><h1>${esc(p.display_name || 'Viajante')}</h1>
   <div class="card stack"><b>Nível ${lv} · ${titleOf(lv)}</b><div class="bar"><i style="width:${(p.xp - a)/(b - a)*100}%"></i></div><span class="small muted">${b - p.xp} XP para o nível ${lv + 1}</span></div>
   <div class="stats3"><div><b>${p.xp}</b><span class="small muted">XP total</span></div><div><b>${p.streak_best}</b><span class="small muted">melhor sequência</span></div><div><b>${doneCount()}</b><span class="small muted">episódios</span></div></div>
-  ${EMAIL ? `<div class="card stack"><b>Sua assinatura</b><span class="small muted">${Acesso.email ? esc(Acesso.email) + (S.access ? ' · ativa' : ' · sem assinatura ativa') : 'Você está jogando o episódio grátis.'}</span><button class="btn alt" data-act="trocaremail">${Acesso.email ? 'Trocar e-mail' : 'Já comprei: entrar com meu e-mail'}</button></div>` : ''}
+  ${EMAIL ? `<div class="card stack"><b>Sua assinatura</b><span class="small muted">${Acesso.email ? esc(Acesso.email) + (S.access ? ' · ativa' : ' · sem assinatura ativa') : 'Você está jogando o episódio grátis.'}</span>${Acesso.email && S.access ? `<span class="small nuvem ${Nuvem.status}" id="nuvemst">${I.cloud} ${esc(Nuvem.label())}</span><span class="small muted">Trocou de celular? Entre com este mesmo e-mail e seu progresso volta.</span>` : `<span class="small muted">Entre com o e-mail da compra para salvar seu progresso na nuvem.</span>`}<button class="btn alt" data-act="trocaremail">${Acesso.email ? 'Trocar e-mail' : 'Já comprei: entrar com meu e-mail'}</button></div>` : ''}
   <h2>Preferências</h2>
   <div class="card stack"><b>Forma das frases</b><div class="row"><button class="btn ${p.gender_form === 'f' ? '' : 'alt'}" data-act="setg" data-arg="f">Feminina</button><button class="btn ${p.gender_form === 'm' ? '' : 'alt'}" data-act="setg" data-arg="m">Masculina</button></div></div>
   <div class="card stack"><b>Meta diária</b><div class="row">${[30,50,100].map(x => `<button class="btn ${p.daily_goal_xp === x ? '' : 'alt'}" data-act="setgoal" data-arg="${x}">${x} XP</button>`).join('')}</div></div>
@@ -1022,10 +1090,11 @@ const ACT = {
     let ok = false; try { ok = await Acesso.check(em); } catch (e) { return render('entrar', 'Sem conexão agora. Tente de novo em instantes.'); }
     if (!ok) return render('entrar', 'Não encontramos uma assinatura ativa com esse e-mail. Confira se é o mesmo da compra.');
     Acesso.email = em; S.access = true; try { localStorage.removeItem('rs_guest'); } catch (e) {}
-    toast('Acesso liberado! Boa viagem.'); confetti(); goStart();
+    b.textContent = 'Buscando seu progresso…'; const tinha = S.profile.xp; await Nuvem.pull();
+    toast(S.profile.xp > tinha ? 'Progresso recuperado! Bem-vindo de volta.' : 'Acesso liberado! Boa viagem.'); confetti(); goStart();
   },
   convidado: () => { try { localStorage.setItem('rs_guest', '1'); } catch (e) {} goStart(); },
-  trocaremail: () => { Acesso.email = ''; try { localStorage.removeItem('rs_acesso'); localStorage.removeItem('rs_guest'); } catch (e) {} S.access = false; S.epCache = {}; render('entrar'); },
+  trocaremail: async () => { if (Nuvem.ok()) { const ok = await Nuvem.push(); if (!ok) return toast('Sem conexão: conecte à internet para salvar seu progresso antes de trocar de e-mail.'); try { localStorage.removeItem(Local.key); } catch (e) {} S.profile = {...DEFAULT_PROFILE}; S.prog = {eps:{},letters:{},review:{},favs:[],ach:[],todayXp:0,todayDate:today()}; } Nuvem.status = 'off'; Acesso.email = ''; try { localStorage.removeItem('rs_acesso'); localStorage.removeItem('rs_guest'); } catch (e) {} S.access = false; S.epCache = {}; render('entrar'); },
   checkaccess: async () => { if (EMAIL) return render('entrar'); try { await Supa.refreshAccess(); if (S.access) { toast('Acesso liberado! Boa viagem.'); confetti(); render('home'); } else toast('Ainda não encontramos uma compra com este e-mail. Pode levar alguns minutos.'); } catch (e) { toast('Não foi possível verificar agora.'); } }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'closemodal' && b.classList.contains('modal') && e.target !== b) return; ACT[b.dataset.act]?.(b.dataset.arg, b, e); });
