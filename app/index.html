@@ -1142,6 +1142,12 @@ async function boot(){
     if (!Supa.sess) return render('login');
     try { await Supa.load(); } catch (e) { if (e.message === 'sessao') return render('login'); return render('error', 'Sem conexão com o servidor. Verifique sua internet.'); }
   } else await Local.load();
+  // link de acesso direto: rotashalom.online/app/?email=fulano@x.com entra sozinho
+  const qs = new URLSearchParams(location.search), linkEm = (qs.get('email') || qs.get('e') || '').trim().toLowerCase();
+  if (EMAIL && linkEm && linkEm !== Acesso.email) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    render('entrar'); const inp = document.getElementById('em'); if (inp) { inp.value = linkEm; return ACT.entrar(); }
+  }
   if (EMAIL && !Acesso.email && !localStorage.getItem('rs_guest')) return render('entrar');
   ob = {step:0, name:S.profile.display_name || undefined, gender:S.profile.onboarded ? S.profile.gender_form : undefined};
   render(S.profile.onboarded ? 'home' : 'onboard');
