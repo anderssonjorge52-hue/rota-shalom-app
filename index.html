@@ -487,6 +487,14 @@ body{background:transparent}
 .depo .dh b{display:block}.depo .dh small{color:#7a7f95;font-size:12px}.depo .dq{margin-left:auto;font:900 46px Georgia,serif;color:#ffc83a;line-height:.6}
 .depo .db{background:#eef1f8;border-radius:4px 18px 18px 18px;padding:10px 13px;margin:6px 0;font-size:15px;line-height:1.4;max-width:92%;animation:popin .5s both}
 .depoimg{margin:0;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 3px 0 var(--line)}.depoimg img{display:block;width:100%;height:auto}.depoimg figcaption{padding:10px 14px;font-size:13px;color:#7a7f95;border-top:2px solid var(--line)}.depoimg figcaption b{color:#1d2340}
+.q1{margin:4px 0 18px}.q1 .k{font-weight:800;color:#ff7a1a;font-size:13px;letter-spacing:.02em;text-transform:uppercase}
+.q1 h1{font-size:25px;line-height:1.12;margin:4px 0 12px}.q1 h1 em{font-style:normal;background:linear-gradient(90deg,#1f56d6,#7a5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.q1card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px 12px 12px;box-shadow:0 4px 0 var(--line)}
+.q1t{font-weight:800;font-size:17px;text-align:center;margin:0 4px 10px}
+.q1g{gap:10px}.q1g .scen{animation:popin .45s both}.q1g .scen svg{max-height:72px}
+.q1f{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:12.5px;font-weight:700;color:#5b6478}.q1f svg{width:13px;height:13px;fill:#16a06f}
+.q1card.flash{animation:q1flash 1s}@keyframes q1flash{30%{box-shadow:0 0 0 6px #ffc83a88,0 4px 0 var(--line)}}
+.seein{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;color:#5b6478;margin:8px 0 10px;font-size:14px}.seein svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -849,6 +857,11 @@ function vHero(){
   const h = D.hero, SC = h.scenes;
   const mq = (h.marquee || []).map(m => `<span>${he(m.w)}<small>${esc(m.pt)}</small></span>`).join('<i>✦</i>');
   return `<div class="heroWrap"><div class="logo rise">${mascot('')}Rota Shalom</div>
+  <div class="q1 rise"><div class="k">${esc(h.kicker)}</div><h1>${esc(h.title1)} <em>${esc(h.title2)}</em></h1>
+    <div class="q1card"><div class="q1t">Para começar: onde você quer usar hebraico primeiro?</div>
+    <div class="grid2 q1g">${D.scenarios.map((s, i) => `<button class="scen" data-a="scen" data-i="${i}" style="animation-delay:${.15 + i * .08}s">${scenArt(s.id)}<span>${esc(s.label)}</span></button>`).join('')}</div>
+    <div class="q1f">${I.playF}Episódio 1 grátis · uns 3 minutos · com voz em hebraico</div></div></div>
+  <div class="seein">Veja como é por dentro ${I.sound}</div>
   <div class="hero rise" id="hero" style="animation-delay:.1s">
     <div class="slides">${SC.map((s, k) => `<div class="slide${k ? '' : ' on'}">${HART[s.art]()}</div>`).join('')}</div>
     <div class="bars">${SC.map(() => '<i><b></b></i>').join('')}</div>
@@ -858,8 +871,8 @@ function vHero(){
     <div class="tap">${I.sound}toque no balão</div>
   </div>
   <div class="marquee"><div class="mq">${mq}<i>✦</i>${mq}<i>✦</i></div></div>
-  <div class="heroTxt"><div class="k rise" style="animation-delay:.3s">${esc(h.kicker)}</div><h1 class="rise" style="animation-delay:.45s">${esc(h.title1)}<em><span id="tw">${esc(SC[0].word)}</span></em></h1><p class="rise" style="animation-delay:.6s">${esc(h.sub)}</p></div>
-  <button class="btn pulse" data-a="next">${esc(h.cta)} <span class="pl">${I.playF}</span></button>
+  <div class="heroTxt"><p class="rise" style="animation-delay:.3s">Aprenda hebraico <em><span id="tw">${esc(SC[0].word)}</span></em>. ${esc(h.sub)}</p></div>
+  <button class="btn pulse" data-a="toq1">${esc(h.cta)} <span class="pl">${I.playF}</span></button>
   <p class="foot rise" style="animation-delay:.85s">Grátis · leva uns 3 minutos · funciona no celular</p></div>`;
 }
 const SCENE_MS = 5600;
@@ -1051,7 +1064,9 @@ const A = {
   mute: b => { muted = !muted; b.innerHTML = muted ? I.spkOff : I.spk; if (muted && tocando) tocando.pause(); },
   replay: () => speak(D.sound.he, 'f'),
   soundok: b => { addXP(5, b); setTimeout(next, 450); },
-  scen: b => { S.scen = +b.dataset.i; preload(D.scenarios[S.scen].phrases.map(p => [p.he, 'f'])); b.classList.add('sel'); addXP(5, b); setTimeout(next, 550); },
+  scen: b => { S.scen = +b.dataset.i; preload(D.scenarios[S.scen].phrases.map(p => [p.he, 'f'])); b.classList.add('sel'); addXP(5, b);
+    setTimeout(() => cur.phase === 'hero' ? go('pre', PRE.indexOf('scen') + 1) : next(), 550); },
+  toq1: () => { const q = $('.q1card'); if (q) { q.scrollIntoView({behavior: 'smooth', block: 'center'}); q.classList.remove('flash'); void q.offsetWidth; q.classList.add('flash'); } },
   char: b => { const c = D.chars[+b.dataset.i]; document.querySelectorAll('.ch').forEach(x => x.classList.remove('playing')); b.classList.add('playing'); speak(c.he, c.v, $('#slow') && $('#slow').checked); setTimeout(() => b.classList.remove('playing'), 1800); },
   level: b => { S.level = +b.dataset.i; b.classList.add('ok'); addXP(5, b); setTimeout(next, 500); },
   lopt: b => {
