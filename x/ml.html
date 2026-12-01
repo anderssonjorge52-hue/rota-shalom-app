@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>carregando</title><body style="font:16px sans-serif;padding:20px">carregando vídeo…<script>
+(async()=>{const f=new URLSearchParams(location.search).get('f')||'';if(!/^[\w-]+\.mp4$/.test(f))return;
+const ok=['https://www.instagram.com','https://business.facebook.com'];
+const b=await (await fetch('./'+f)).arrayBuffer();
+for(const o of ok){try{opener&&opener.postMessage({rsVideo:f,buf:b.slice(0)},o)}catch(e){}}
+document.body.textContent='enviado: '+f+' ('+b.byteLength+' bytes)';setTimeout(()=>window.close(),1500);})();
+</script>
