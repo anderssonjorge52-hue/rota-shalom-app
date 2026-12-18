@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rota Shalom</title>
+<meta name="theme-color" content="#fffaf3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Mesmo visual do funil: creme, azul, dourado, cartões "fofos" com sombra embaixo, Fredoka + Nunito. */
+:root{color-scheme:light;
+  --blue:#1f56d6;--blue2:#1f56d6;--blueD:#1440a8;--sky:#e5edff;--dark:#121b3f;--dark2:#1d2a5e;
+  --orange:#ff8a3d;--bg:#fffaf3;--card:#fff;--ink:#1d2340;--muted:#6f7287;--line:#eee3d6;
+  --ok:#16a06f;--okL:#dcf5ea;--bad:#e5484d;--badL:#fde4e4;--gold:#ffc83a;--gold2:#e0a400}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;font-size:16px}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{flex:1;padding:12px 16px 110px}
+.he{font-family:Fredoka,"Noto Sans Hebrew",Arial,sans-serif;direction:rtl;unicode-bidi:isolate}
+.tr{color:var(--muted);font-weight:700}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700}
+h1{font-size:28px;line-height:1.12;margin:8px 0 4px;text-wrap:balance}
+h2{font-size:21px;margin:20px 0 10px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+/* barra de status */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font:800 14px Nunito;white-space:nowrap}
+.chip svg{width:18px;height:18px}
+.chip.xp{background:var(--gold);border-color:var(--gold);color:#3b2a00;font-family:Fredoka;font-weight:700}
+.grow{flex:1}
+.ring{width:40px;height:40px}
+.demo{background:var(--orange);color:#fff;font-size:12px;text-align:center;padding:4px 8px}
+.mascot-row{display:flex;gap:12px;align-items:center;margin:6px 0 14px}
+.mascot-row svg{width:58px;height:58px;flex:none}
+.mascot-row .bub{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 14px;font:600 18px/1.25 Fredoka;box-shadow:0 3px 0 var(--line);position:relative}
+.mascot-row .bub:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--line);border-left:0}
+/* botões */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:700 18px Fredoka;box-shadow:0 5px 0 var(--blueD);transition:transform .08s,box-shadow .08s}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--blueD)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 #ddd3c4;border:2px solid var(--line)}
+.btn.orange{background:var(--gold);color:#3b2a00;box-shadow:0 5px 0 var(--gold2)}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 #0d7a53}
+.btn.badb{background:var(--bad);box-shadow:0 5px 0 #b3262b}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.link{background:none;border:0;color:var(--blue);text-decoration:underline;padding:10px;min-height:44px;font-weight:800}
+.icon{width:44px;height:44px;display:inline-grid;place-items:center;border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--line)}
+.icon svg{width:22px;height:22px}
+.row{display:flex;gap:10px;align-items:center}
+.stack{display:grid;gap:12px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--line)}
+.field{width:100%;min-height:54px;border:2px solid var(--line);border-radius:16px;padding:0 14px;background:#fff;color:var(--ink);font-weight:700}
+.field:focus{outline:none;border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* temporada */
+.tile{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.tile .tw,.mword .tw{font-size:22px}.tile .ttr,.mword .ttr{font:700 12px Nunito,sans-serif;color:var(--blue,#1f56d6);direction:ltr}.tile .tpt,.mword .tpt{font:600 11px Nunito,sans-serif;color:var(--muted,#667);direction:ltr}
+.tile.hint{outline:3px solid #ffc83a;animation:pulseHint 1s ease-in-out infinite}@keyframes pulseHint{50%{transform:scale(1.08)}}
+.model{display:flex;flex-direction:row;direction:rtl;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}
+.mword{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid var(--line,#e6e1d6);border-bottom-width:4px;border-radius:16px;padding:10px 14px;min-width:84px;animation:popin .4s both}
+.mword:nth-child(2){animation-delay:.25s}.mword:nth-child(3){animation-delay:.5s}.mword:nth-child(4){animation-delay:.75s}.mword.name{border-style:dashed;background:#fffbea}
+@keyframes popin{from{opacity:0;transform:translateY(10px) scale(.9)}}
+.rtl{text-align:center;display:flex;align-items:center;justify-content:center;gap:4px}.rtl svg{width:14px;height:14px}
+.narrb{width:auto!important;padding:0 18px!important;margin:12px auto 0}
+.nuvem{font-weight:700;color:var(--good,#16a06f)}.nuvem.erro{color:var(--bad,#d33)}.nuvem.pend,.nuvem.sync{color:var(--muted,#667)}
+.stop .soonov{background:#0d1433b3}.stop .soonov b{background:var(--gold);color:#3b2a00;font:800 12px Nunito;border-radius:99px;padding:4px 10px}.stop.soon{opacity:.92}
+.season{background:linear-gradient(135deg,var(--dark2),var(--dark));color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden}
+.season h1{color:#fff;font-size:25px;padding-right:70px}
+.season .bar{background:rgba(255,255,255,.18)}
+.season .btn{background:var(--gold);color:#3b2a00;box-shadow:0 5px 0 var(--gold2);margin-top:14px}
+.season .mascot{position:absolute;right:-6px;top:-4px;width:76px;height:76px;opacity:.95}
+.bar{height:12px;border-radius:99px;background:#ece5f0;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#5d8bff,var(--blue));border-radius:99px;transition:width .4s}
+.season .bar>i{background:var(--gold)}
+.route{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 6px}
+.stop{position:relative;display:block;background:#fff;border:2px solid var(--line);border-radius:18px;padding:0;text-align:start;width:100%;overflow:hidden;box-shadow:0 3px 0 var(--line)}
+.stop .cv{position:relative}
+.stop .cv svg{display:block;width:100%;height:auto}
+.stop .n{position:absolute;left:8px;top:8px;background:#0d1433cc;color:#fff;font:800 11px Nunito;border-radius:99px;padding:2px 8px}
+.stop .lockov{position:absolute;inset:0;background:#0d143399;display:grid;place-items:center}
+.stop .lockov svg{width:26px;height:26px;color:#fff}
+.stop .okb{position:absolute;right:8px;top:8px;display:flex;gap:1px}
+.stop .okb svg{width:16px;height:16px}
+.stop .t{display:block;font:700 15px/1.2 Fredoka;padding:8px 10px 0}
+.stop .s{display:block;font-size:12px;color:var(--muted);padding:0 10px 10px}
+.stop.current{border-color:var(--blue);box-shadow:0 3px 0 var(--blue)}
+.stop.current .cv:after{content:"JOGAR";position:absolute;right:8px;bottom:8px;background:var(--blue);color:#fff;font:800 11px Nunito;border-radius:99px;padding:3px 10px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+/* módulos */
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mod{display:grid;gap:4px;justify-items:start;text-align:start;border:2px solid var(--line);border-radius:20px;padding:14px;background:#fff;min-height:108px;box-shadow:0 3px 0 var(--line)}
+.mod svg{width:30px;height:30px;color:var(--blue);background:var(--sky);border-radius:10px;padding:5px}
+.mod b{font:700 16px Fredoka}
+.mod span{font-size:13px;color:var(--muted)}
+/* navegação */
+nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav.bottom button{border:0;background:none;display:grid;justify-items:center;gap:2px;font:800 12px Nunito;padding:6px;min-height:52px;color:var(--muted);border-radius:14px}
+nav.bottom button.on{color:var(--blue);background:var(--sky)}
+nav.bottom svg{width:24px;height:24px}
+/* jogador */
+.player{display:flex;flex-direction:column;min-height:100dvh}
+.ptop{display:flex;align-items:center;gap:10px;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:4}
+.ptop .icon{box-shadow:none;border:0;background:none;width:34px}
+.ptop .barw{flex:1;position:relative}
+.ptop .bar{height:14px;overflow:visible}
+.ptop .bar>i{position:relative}
+.ptop .bar>i:after{content:"";position:absolute;right:-6px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px #fff}
+.combo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);background:var(--dark);color:#fff;border:2px solid var(--gold);border-radius:99px;padding:3px 12px 3px 8px;font:700 12px Fredoka;display:flex;gap:4px;align-items:center;white-space:nowrap;transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.combo.on{transform:translate(-50%,-50%) scale(1)}
+.combo b{font-size:19px;color:var(--gold);font-style:italic}
+.combo svg{width:16px;height:16px}
+.xpill{background:var(--gold);color:#3b2a00;font:700 14px Fredoka;border-radius:99px;padding:5px 11px;white-space:nowrap;position:relative}
+.xpill.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.pbody{flex:1;padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.pfoot{padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);position:sticky;bottom:0}
+.pfoot.good,.pfoot.bad{border-radius:22px 22px 0 0;animation:up .3s cubic-bezier(.3,1.3,.6,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.pfoot.good{background:var(--okL)}
+.pfoot.bad{background:var(--badL)}
+.fb{font:700 22px Fredoka;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.fb svg{width:22px;height:22px}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.fbans{font-weight:700;margin-bottom:12px;line-height:1.35}
+.fbans .he{font-size:20px}
+.scene{background:var(--dark);color:#fff;border-radius:22px;overflow:hidden;font-size:18px;line-height:1.5}
+.scene .cv svg{display:block;width:100%;height:auto}
+.scene .txt{padding:16px 18px 20px}
+.scene .place{display:inline-block;font:800 12px Nunito;color:#3b2a00;background:var(--gold);border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.who{display:flex;align-items:flex-end;gap:10px}
+.avatar{flex:none;width:64px;height:64px}
+.avatar svg{width:64px;height:64px}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:22px 22px 22px 6px;padding:14px 16px;flex:1;box-shadow:0 3px 0 var(--line)}
+.bubble .he{font-size:30px;font-weight:600;line-height:1.3}
+.bubble .pt{margin-top:4px;font-weight:800}
+.big{font-size:44px;font-weight:600;text-align:center;line-height:1.25;padding:10px 0}
+.audio{display:flex;gap:10px;justify-content:center}
+.audio .icon{width:auto;padding:0 16px;background:var(--sky);border-color:#cfdcff;color:var(--blue);font-weight:800;box-shadow:0 3px 0 #cfdcff}
+.opts{display:grid;gap:12px}
+.opt{display:grid;gap:2px;text-align:start;border:2px solid var(--line);background:#fff;border-radius:16px;padding:15px 16px;min-height:58px;font:800 17px Nunito;box-shadow:0 3px 0 var(--line);transition:transform .08s}
+.opt:active{transform:translateY(2px)}
+.opt .he{font-size:24px;font-weight:600;text-align:right}
+.opt.right{border-color:var(--ok);background:var(--okL);box-shadow:0 3px 0 var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badL);box-shadow:0 3px 0 var(--bad);animation:shake .35s}
+.opt.dim{opacity:.45}
+@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.zone{min-height:76px;border:2px dashed #d8cfe2;border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;padding:10px;direction:rtl;align-items:center;background:#fff}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
+.tile{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;font-size:24px;font-weight:600;min-height:54px;box-shadow:0 3px 0 var(--line)}
+.tile.used{visibility:hidden}
+.suffix{font-size:18px;font-weight:800;color:var(--muted);direction:ltr}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match .col{display:grid;gap:12px;align-content:start}
+.mbtn{border:2px solid var(--line);background:#fff;border-radius:16px;min-height:64px;padding:8px;font:800 16px Nunito;box-shadow:0 3px 0 var(--line)}
+.mbtn .he{font-size:22px;font-weight:600;display:block}
+.mbtn.sel{border-color:var(--blue);background:var(--sky);box-shadow:0 3px 0 var(--blue)}
+.mbtn.done{border-color:var(--ok);background:var(--okL);opacity:.55;pointer-events:none}
+.mbtn.wrong{border-color:var(--bad);animation:shake .35s}
+.tip{background:#fff6d6;border-radius:18px;padding:14px 16px}
+.tip b{display:block;font:800 12px Nunito;letter-spacing:.05em;text-transform:uppercase;color:#8a6a00}
+.tip p{margin:2px 0 0;font-weight:700}
+/* fim */
+.end{text-align:center;display:grid;gap:14px;padding:24px 16px 40px;min-height:100dvh;background:radial-gradient(circle at 50% 0,#2b3d86,var(--dark) 60%);color:#fff;align-content:start}
+.end .muted{color:#c9d3ff}
+.end h1{color:#fff}
+.end .mascot{width:84px;height:84px;margin:0 auto}
+.stars{display:flex;justify-content:center;gap:10px}
+.stars svg{width:56px;height:56px}
+.stars span{display:inline-block;animation:starpop .5s both}
+.stars span:nth-child(2){animation-delay:.25s;transform:translateY(-8px)}.stars span:nth-child(3){animation-delay:.5s}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.2)}}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats3 div{background:#ffffff12;border:2px solid #ffffff22;border-radius:16px;padding:12px 6px}
+.stats3 b{display:block;font:700 24px Fredoka;color:var(--gold)}
+.end .card{background:#ffffff12;border-color:#ffffff22;box-shadow:none;color:#fff}
+.end .btn.alt{background:#ffffff14;color:#fff;border-color:#ffffff30;box-shadow:none}
+.end .link{color:var(--gold)}
+/* alfabeto */
+.letters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lt{border:2px solid var(--line);border-radius:16px;background:#fff;padding:10px 4px;display:grid;justify-items:center;gap:2px;min-height:92px;position:relative;box-shadow:0 3px 0 var(--line)}
+.lt .he{font-size:36px;font-weight:600;line-height:1.1;color:var(--blue)}
+.lt span{font-size:12px;color:var(--muted);font-weight:800}
+.lt.seen{background:var(--sky);border-color:#cfdcff}
+.dots{display:flex;gap:2px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold2)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(13,20,51,.55);display:grid;align-items:end;z-index:20}
+.sheet{background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:480px;width:100%;margin:0 auto;display:grid;gap:12px;max-height:90dvh;overflow:auto}
+.hero-letter{font-size:96px;font-weight:700;text-align:center;line-height:1;color:var(--blue)}
+/* laboratório */
+.lab-out{background:var(--dark);color:#fff;border-radius:24px;padding:18px;text-align:center}
+.lab-out .he{font-size:88px;font-weight:700;line-height:1.1;color:var(--gold)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pk{border:2px solid var(--line);background:#fff;border-radius:14px;min-width:58px;min-height:58px;font-size:26px;font-weight:600;display:grid;place-items:center;padding:4px 8px;box-shadow:0 3px 0 var(--line)}
+.pk small{font-size:11px;color:var(--muted);font-weight:800}
+.pk.on{border-color:var(--gold2);background:#fff3c7;box-shadow:0 3px 0 var(--gold2)}
+/* frases */
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border:2px solid var(--line);border-radius:18px;margin-bottom:10px;box-shadow:0 3px 0 var(--line)}
+.ph .he{font-size:22px;font-weight:600}
+.ph .body{flex:1;display:grid}
+.star{border:0;background:none;width:44px;height:44px;display:grid;place-items:center}
+.star svg{width:24px;height:24px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tabs button{flex:none;border:2px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff;min-height:40px;font-weight:800}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+/* conquistas */
+.ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ac{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:6px;box-shadow:0 3px 0 var(--line)}
+.ac svg{width:40px;height:40px}
+.ac.off{opacity:.45;filter:grayscale(1)}
+.ac b{line-height:1.2;font-family:Fredoka}
+.lg{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px}
+.lg.me{background:var(--sky)}
+.lg .n{width:28px;font-weight:800;text-align:center}
+/* toast e efeitos */
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:40;width:max-content;max-width:min(360px,90vw);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:drop .3s}
+@keyframes drop{from{transform:translate(-50%,-20px);opacity:0}}
+.xpfly{position:fixed;font:700 22px Fredoka;color:var(--gold2);z-index:41;pointer-events:none;animation:fly 1s forwards}
+@keyframes fly{to{transform:translateY(-60px);opacity:0}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<canvas id="fx"></canvas>
+<script>
+{
+const CONFIG = {"demo": true, "live": true, "login": "email", "url": "https://pmvfplegxxmaquxodjfd.supabase.co", "key": "sb_publishable_M_qAo_O9J0ANMVqqatT7tw_KLjyM2RD", "audio": "https://pmvfplegxxmaquxodjfd.supabase.co/storage/v1/object/public/audio/", "checkoutLinks": {"unico": ""}};
+const CONTENT = {"letters": [{"id": "alef", "he": "א", "name": "Álef", "sound": "muda", "tr": "—", "tip": "Sola no tiene sonido: sostiene la vocal. Imagina un muñequito con los brazos abiertos esperando que llegue la vocal.", "ex": {"he": "אַבָּא", "tr": "abá", "pt": "papá"}}, {"id": "bet", "he": "ב", "name": "Bet / Vet", "sound": "b / v", "tr": "b, v", "tip": "Parece una casa con la puerta abierta. Y casa en hebreo se dice báyit. Con puntico en el medio (בּ) es B; sin puntico es V.", "ex": {"he": "בַּיִת", "tr": "báyit", "pt": "casa"}}, {"id": "gimel", "he": "ג", "name": "Guímel", "sound": "g (de gato)", "tr": "g", "tip": "Parece alguien dando un paso. G de guía, que te lleva por la calle.", "ex": {"he": "גָּמָל", "tr": "gamál", "pt": "camello"}}, {"id": "dalet", "he": "ד", "name": "Dálet", "sound": "d", "tr": "d", "tip": "Parece el marco de una puerta. Y puerta se dice délet. Dálet, délet.", "ex": {"he": "דֶּלֶת", "tr": "délet", "pt": "puerta"}}, {"id": "he", "he": "ה", "name": "He", "sound": "h aspirada (como una j suave)", "tr": "h", "tip": "Una ventana con una rendija: el aire se escapa haciendo jjj, como cuando empañas un vidrio.", "ex": {"he": "הַר", "tr": "har", "pt": "montaña"}}, {"id": "vav", "he": "ו", "name": "Vav", "sound": "v (o vocal o/u)", "tr": "v", "tip": "Un gancho derecho. Vav quiere decir gancho. A veces se vuelve vocal: וֹ es O y וּ es U.", "ex": {"he": "וֶרֶד", "tr": "véred", "pt": "rosa (flor)"}}, {"id": "zayin", "he": "ז", "name": "Záyin", "sound": "z", "tr": "z", "tip": "Una rayita con sombrerito. Suena como la z del inglés \"zoo\": un zumbido, zzz.", "ex": {"he": "זְמַן", "tr": "zman", "pt": "tiempo"}}, {"id": "het", "he": "ח", "name": "Jet", "sound": "j (como en jamón)", "tr": "j", "tip": "Un portón cerrado. Suena igualito a nuestra J de \"jamón\", raspando la garganta.", "ex": {"he": "חַלָּה", "tr": "jalá", "pt": "pan trenzado de Shabat"}}, {"id": "tet", "he": "ט", "name": "Tet", "sound": "t", "tr": "t", "tip": "Una canastica cerrada por arriba. T de tapa.", "ex": {"he": "טוֹב", "tr": "tov", "pt": "bueno"}}, {"id": "yud", "he": "י", "name": "Yud", "sound": "i / y", "tr": "y", "tip": "La letra más pequeña del alfabeto: una gotica. Suena como la I.", "ex": {"he": "יָם", "tr": "yam", "pt": "mar"}}, {"id": "kaf", "he": "כ", "final": "ך", "name": "Kaf / Jaf", "sound": "k / j", "tr": "k, j", "tip": "Parece una taza acostada. Con puntico (כּ) es K; sin puntico es J. Al final de la palabra se vuelve ך.", "ex": {"he": "כֵּן", "tr": "ken", "pt": "sí"}}, {"id": "lamed", "he": "ל", "name": "Lámed", "sound": "l", "tr": "l", "tip": "La única letra que sube por encima de la línea. L de \"allá arriba\".", "ex": {"he": "לֹא", "tr": "lo", "pt": "no"}}, {"id": "mem", "he": "מ", "final": "ם", "name": "Mem", "sound": "m", "tr": "m", "tip": "Parece una ola. Y agua se dice máyim. Al final de la palabra se cierra: ם.", "ex": {"he": "מַיִם", "tr": "máyim", "pt": "agua"}}, {"id": "nun", "he": "נ", "final": "ן", "name": "Nun", "sound": "n", "tr": "n", "tip": "Una N encorvadita, sentada. Al final de la palabra estira la pierna: ן.", "ex": {"he": "נֵר", "tr": "ner", "pt": "vela"}}, {"id": "samekh", "he": "ס", "name": "Sámej", "sound": "s", "tr": "s", "tip": "Un círculo. S de sol.", "ex": {"he": "סוּס", "tr": "sus", "pt": "caballo"}}, {"id": "ayin", "he": "ע", "name": "Áyin", "sound": "muda", "tr": "—", "tip": "Parece dos ojitos. Áyin quiere decir ojo. Hoy casi no tiene sonido.", "ex": {"he": "עִיר", "tr": "ir", "pt": "ciudad"}}, {"id": "pe", "he": "פ", "final": "ף", "name": "Pe / Fe", "sound": "p / f", "tr": "p, f", "tip": "Una boca con la lengua adentro. Pe quiere decir boca. Con puntico (פּ) es P; sin él es F.", "ex": {"he": "פֶּה", "tr": "pe", "pt": "boca"}}, {"id": "tsadi", "he": "צ", "final": "ץ", "name": "Tsádi", "sound": "ts", "tr": "ts", "tip": "Suena TS, como en tsunami.", "ex": {"he": "צִפּוֹר", "tr": "tsipór", "pt": "pájaro"}}, {"id": "kuf", "he": "ק", "name": "Kuf", "sound": "k", "tr": "k", "tip": "La patica baja por debajo de la línea. K de café, ¡y café se dice kafé!", "ex": {"he": "קָפֶה", "tr": "kafé", "pt": "café"}}, {"id": "resh", "he": "ר", "name": "Resh", "sound": "r", "tr": "r", "tip": "Parece una cabeza de perfil. Cabeza se dice rosh. La R se raspa en la garganta, como en francés.", "ex": {"he": "רֹאשׁ", "tr": "rosh", "pt": "cabeza"}}, {"id": "shin", "he": "ש", "name": "Shin / Sin", "sound": "sh / s", "tr": "sh, s", "tip": "Tres llamas. Punto a la derecha (שׁ) es SH, de shalom. Punto a la izquierda (שׂ) es S.", "ex": {"he": "שָׁלוֹם", "tr": "shalóm", "pt": "paz, hola"}}, {"id": "tav", "he": "ת", "name": "Tav", "sound": "t", "tr": "t", "tip": "La última letra. ¡T de todá, gracias, y fin del alfabeto!", "ex": {"he": "תּוֹדָה", "tr": "todá", "pt": "gracias"}}], "lab": {"consonants": [{"he": "בּ", "tr": "b"}, {"he": "מ", "tr": "m"}, {"he": "ל", "tr": "l"}, {"he": "שׁ", "tr": "sh"}, {"he": "תּ", "tr": "t"}, {"he": "נ", "tr": "n"}, {"he": "ד", "tr": "d"}, {"he": "ר", "tr": "r"}, {"he": "ה", "tr": "h"}, {"he": "כּ", "tr": "k"}], "vowels": [{"mark": "ַ", "tr": "a", "name": "Pataj (rayita)"}, {"mark": "ֶ", "tr": "e", "name": "Segol (3 puntos)"}, {"mark": "ִ", "tr": "i", "name": "Jirik (punto abajo)"}, {"mark": "ֹ", "tr": "o", "name": "Jolam (punto arriba)"}, {"mark": "ֻ", "tr": "u", "name": "Kubuts (3 puntos inclinados)"}], "challenges": [{"c": "שׁ", "v": "a", "hint": "el comienzo de shalom"}, {"c": "תּ", "v": "o", "hint": "el comienzo de todá"}, {"c": "מ", "v": "a", "hint": "el comienzo de máyim (agua)"}, {"c": "ל", "v": "o", "hint": "lo = no"}, {"c": "כּ", "v": "e", "hint": "el comienzo de ken (sí)"}, {"c": "בּ", "v": "o", "hint": "el comienzo de bóker (mañana)"}]}, "episodes": [{"id": "ep1", "position": 1, "title": "¡Shalom, Israel!", "subtitle": "Llegada al aeropuerto", "place": "Aeropuerto Ben Gurión", "icon": "✈️", "is_free": true, "steps": [{"type": "scene", "text": "Acabas de aterrizar en Israel. En la puerta de llegadas, una muchacha sostiene un letrerito con tu nombre. Es Noa, tu anfitriona."}, {"type": "line", "who": "Noa", "he": "שלום!", "tr": "shalóm!", "pt": "¡Hola!"}, {"type": "tip", "title": "Shalom", "text": "Shalom quiere decir paz, y sirve para hola y para chao. Es la palabra más famosa del hebreo."}, {"type": "choice", "prompt": "¿Qué dijo Noa?", "he": "שלום", "tr": "shalóm", "options": ["Gracias", "Hola", "Perdón", "Sí"], "answer": 1}, {"type": "line", "who": "Noa", "he": {"m": "ברוך הבא לישראל!", "f": "ברוכה הבאה לישראל!"}, "tr": {"m": "barúj ha-bá le-Israél!", "f": "brujá ha-baá le-Israél!"}, "pt": "¡Bienvenido(a) a Israel!"}, {"type": "reply", "prompt": "Dale las gracias a Noa", "options": [{"he": "תודה!", "tr": "todá!", "pt": "¡Gracias!"}, {"he": "לא", "tr": "lo", "pt": "No"}, {"he": "סליחה", "tr": "slijá", "pt": "Perdón"}], "answer": 0}, {"type": "line", "who": "Noa", "he": "אני נועה. מה השם שלך?", "tr": {"m": "aní Noá. ma ha-shém sheljá?", "f": "aní Noá. ma ha-shém sheláj?"}, "pt": "Yo soy Noa. ¿Cómo te llamas?"}, {"type": "build", "prompt": "Respóndele a Noa: mi nombre es…", "pt": "Mi nombre es {nome}", "answer": ["השם", "שלי"], "extra": ["תודה", "כן"], "tr": "ha-shém shelí {nome}", "suffix": "{nome}", "explain": "En hebreo, \"mi nombre\" se vuelve \"el nombre mío\": ha-shém shelí. Después solo dices tu nombre. Y acuérdate: el hebreo se lee de derecha a izquierda, así que la primera palabra va a la derecha."}, {"type": "line", "who": "Noa", "he": "נעים מאוד!", "tr": "naím meód!", "pt": "¡Mucho gusto!"}, {"type": "listen", "prompt": "Escucha y elige el significado", "he": "נעים מאוד", "tr": "naím meód", "options": ["Mucho gusto", "Buenos días", "Hasta luego"], "answer": 0}, {"type": "line", "who": "Noa", "he": "מה נשמע?", "tr": "ma nishmá?", "pt": "¿Qué más? ¿Todo bien?"}, {"type": "reply", "prompt": "Dile que todo está bien", "options": [{"he": "הכול טוב!", "tr": "ha-kól tov!", "pt": "¡Todo bien!"}, {"he": "שלום", "tr": "shalóm", "pt": "Hola"}, {"he": "לא", "tr": "lo", "pt": "No"}], "answer": 0}, {"type": "match", "prompt": "Une las parejas", "pairs": [{"he": "כן", "tr": "ken", "pt": "sí"}, {"he": "לא", "tr": "lo", "pt": "no"}, {"he": "תודה", "tr": "todá", "pt": "gracias"}, {"he": "סליחה", "tr": "slijá", "pt": "perdón"}]}, {"type": "scene", "text": "Noa agarra una de tus maletas y sonríe. Afuera, el sol de Tel Aviv te está esperando."}], "season": 1}, {"id": "ep2", "position": 2, "title": "Un café, por favor", "subtitle": "Pidiendo en el café de la esquina", "place": "Café en Tel Aviv", "icon": "☕", "is_free": false, "steps": [], "season": 1}, {"id": "ep3", "position": 3, "title": "Bulla buena en el mercado", "subtitle": "Números y frutas en el shuk", "place": "Mercado callejero", "icon": "🍊", "is_free": false, "steps": [], "season": 1}, {"id": "ep4", "position": 4, "title": "¿Dónde queda?", "subtitle": "Defendiéndote en la calle", "place": "Centro de la ciudad", "icon": "🚌", "is_free": false, "steps": [], "season": 1}, {"id": "ep5", "position": 5, "title": "Atardecer en la playa", "subtitle": "Describiendo lo que ves", "place": "Playa de Tel Aviv", "icon": "🌅", "is_free": false, "steps": [], "season": 1}, {"id": "ep6", "position": 6, "title": "Cena del viernes", "subtitle": "Shabat con la familia de Noa", "place": "Casa de la familia de Noa", "icon": "🕯️", "is_free": false, "steps": [], "season": 1}, {"id": "ep7", "position": 7, "title": "Piedras antiguas", "subtitle": "Paseo por Jerusalén", "place": "Jerusalén", "icon": "🏛️", "is_free": false, "steps": [], "season": 1}, {"id": "ep8", "position": 8, "title": "Hasta la próxima", "subtitle": "Despedida en el aeropuerto", "place": "Aeropuerto Ben Gurión", "icon": "💙", "is_free": false, "steps": [], "season": 1}, {"id": "ep9", "season": 2, "position": 9, "release": "2026-11-28", "cover": "hotel", "title": "De vuelta en Tel Aviv", "subtitle": "Check-in en el hotel", "place": "Hotel en Tel Aviv", "icon": "🏨", "is_free": false, "steps": []}, {"id": "ep10", "season": 2, "position": 10, "release": "2026-12-04", "cover": "bus", "title": "Cogiendo el bus", "subtitle": "Del hotel al centro", "place": "Paradero de bus", "icon": "🚌", "is_free": false, "steps": []}, {"id": "ep11", "season": 2, "position": 11, "release": "2026-12-11", "cover": "pharmacy", "title": "En la farmacia", "subtitle": "Un dolor de cabeza en mitad del paseo", "place": "Farmacia", "icon": "💊", "is_free": false, "steps": []}, {"id": "ep12", "season": 2, "position": 12, "release": "2026-12-18", "cover": "market", "title": "Contando shekels", "subtitle": "Números y regateo en el shuk", "place": "Shuk HaCarmel", "icon": "🔢", "is_free": false, "steps": []}, {"id": "ep13", "season": 2, "position": 13, "release": "2026-12-25", "cover": "calendar", "title": "¿Qué día es hoy?", "subtitle": "Cuadrando un paseo", "place": "Café en la plaza", "icon": "📅", "is_free": false, "steps": []}, {"id": "ep14", "season": 2, "position": 14, "release": "2027-01-01", "cover": "party", "title": "Cumpleaños de Noa", "subtitle": "Una fiesta llena de gente nueva", "place": "Apartamento de Noa", "icon": "🎂", "is_free": false, "steps": []}, {"id": "ep15", "season": 2, "position": 15, "release": "2027-01-08", "cover": "restaurant", "title": "Mesa para dos", "subtitle": "Cena en un restaurante", "place": "Restaurante en Jaffa", "icon": "🍽️", "is_free": false, "steps": []}, {"id": "ep16", "season": 2, "position": 16, "release": "2027-01-15", "cover": "deadsea", "title": "Mar Muerto", "subtitle": "Excursión y fin de temporada", "place": "Mar Muerto", "icon": "🌅", "is_free": false, "steps": []}], "phrases": [{"id": "p1", "cat": "Lo esencial", "he": "שלום", "tr": "shalóm", "pt": "hola / paz / chao"}, {"id": "p2", "cat": "Lo esencial", "he": "תודה", "tr": "todá", "pt": "gracias"}, {"id": "p3", "cat": "Lo esencial", "he": "תודה רבה", "tr": "todá rabá", "pt": "muchas gracias"}, {"id": "p4", "cat": "Lo esencial", "he": "בבקשה", "tr": "bevakashá", "pt": "por favor / aquí tiene"}, {"id": "p5", "cat": "Lo esencial", "he": "סליחה", "tr": "slijá", "pt": "perdón / disculpe"}, {"id": "p6", "cat": "Lo esencial", "he": "כן", "tr": "ken", "pt": "sí"}, {"id": "p7", "cat": "Lo esencial", "he": "לא", "tr": "lo", "pt": "no"}, {"id": "p8", "cat": "Conociendo gente", "he": "מה נשמע?", "tr": "ma nishmá?", "pt": "¿todo bien?"}, {"id": "p9", "cat": "Conociendo gente", "he": "הכול טוב", "tr": "ha-kól tov", "pt": "todo bien"}, {"id": "p10", "cat": "Conociendo gente", "he": "השם שלי…", "tr": "ha-shém shelí…", "pt": "mi nombre es…"}, {"id": "p11", "cat": "Conociendo gente", "he": "נעים מאוד", "tr": "naím meód", "pt": "mucho gusto"}, {"id": "p12", "cat": "Conociendo gente", "he": "אני מקולומביה", "tr": "aní mi-Kolúmbia", "pt": "yo soy de Colombia"}, {"id": "p13", "cat": "Café y mercado", "he": "בוקר טוב", "tr": "bóker tov", "pt": "buenos días"}, {"id": "p14", "cat": "Café y mercado", "he": {"m": "אני רוצה קפה", "f": "אני רוצה קפה"}, "tr": {"m": "aní rotsé kafé", "f": "aní rotsá kafé"}, "pt": "quiero un café"}, {"id": "p15", "cat": "Café y mercado", "he": "כמה זה עולה?", "tr": "kamá ze olé?", "pt": "¿cuánto cuesta?"}, {"id": "p16", "cat": "Café y mercado", "he": "עם חלב", "tr": "im jaláv", "pt": "con leche"}, {"id": "p17", "cat": "En la calle", "he": "איפה השירותים?", "tr": "eifó ha-sherutím?", "pt": "¿dónde queda el baño?"}, {"id": "p18", "cat": "En la calle", "he": "איפה התחנה?", "tr": "eifó ha-tajaná?", "pt": "¿dónde queda el paradero / la estación?"}, {"id": "p19", "cat": "En la calle", "he": "ישר, ימינה, שמאלה", "tr": "yashár, yeminá, smolá", "pt": "derecho, a la derecha, a la izquierda"}, {"id": "p20", "cat": "En la calle", "he": {"m": "אני לא מבין", "f": "אני לא מבינה"}, "tr": {"m": "aní lo mevín", "f": "aní lo meviná"}, "pt": "no entiendo"}, {"id": "p21", "cat": "En la calle", "he": "לאט, בבקשה", "tr": "le-át, bevakashá", "pt": "despacio, por favor"}, {"id": "p22", "cat": "En la calle", "he": "עוד פעם", "tr": "od páam", "pt": "otra vez"}, {"id": "p23", "cat": "En la mesa", "he": "שבת שלום", "tr": "shabát shalóm", "pt": "buen Shabat"}, {"id": "p24", "cat": "En la mesa", "he": "בתיאבון", "tr": "be-teavón", "pt": "buen provecho"}, {"id": "p25", "cat": "En la mesa", "he": "לחיים", "tr": "lejaím", "pt": "¡salud! (brindis)"}, {"id": "p26", "cat": "En la mesa", "he": "טעים מאוד", "tr": "taím meód", "pt": "muy rico"}, {"id": "p27", "cat": "Despedidas", "he": "להתראות", "tr": "lehitraót", "pt": "hasta luego"}, {"id": "p28", "cat": "Despedidas", "he": "נסיעה טובה", "tr": "nesiá tová", "pt": "buen viaje"}, {"id": "p29", "cat": "Despedidas", "he": "תודה על הכול", "tr": "todá al ha-kól", "pt": "gracias por todo"}], "gloss": {"השם": ["ha-shém", "el nombre"], "שלי": ["shelí", "mi, mío"], "תודה": ["todá", "gracias"], "כן": ["ken", "sí"], "אני": ["aní", "yo"], "רוצה": [{"m": "rotsé", "f": "rotsá"}, "quiero"], "קפה": ["kafé", "café"], "בבקשה": ["bevakashá", "por favor"], "לא": ["lo", "no"], "שלום": ["shalóm", "hola"], "איפה": ["eifó", "dónde"], "התחנה": ["ha-tajaná", "la estación"], "הים": ["ha-yám", "el mar"], "יפה": ["yafé", "bonito"], "חם": ["jam", "caliente"], "טעים": ["taím", "rico"], "מאוד": ["meód", "muy"], "לאט": ["le-át", "despacio"], "ימינה": ["yamína", "a la derecha"], "אוהב": ["ohév", "amo"], "אוהבת": ["ohévet", "amo"], "את": ["et", "(une al objeto)"], "ישראל": ["Israél", "Israel"], "יש": ["yesh", "hay, tengo"], "לי": ["li", "para mí"], "הזמנה": ["hazmaná", "reserva"], "חדר": ["jéder", "habitación"], "זה": ["ze", "esto, este"], "נוסע": ["noséa", "va (en carro, en bus)"], "למרכז?": ["la-merkáz", "al centro"], "כמה": ["kamá", "cuánto"], "עולה?": ["olé", "cuesta"], "מים": ["máyim", "agua"], "יקר": ["yakár", "caro"], "מדי!": ["midái", "demasiado"], "זול": ["zol", "barato"], "להתראות": ["lehitraót", "hasta luego"], "ביום": ["be-yóm", "el día"], "שני!": ["shení", "lunes"], "מחר": ["majár", "mañana"], "בוקר": ["bóker", "mañana"], "מקולומביה": ["mi-Kolúmbia", "de Colombia"], "שבת": ["shabát", "sábado"], "פלאפל": ["falafel", "falafel"], "אחד,": ["ejád", "uno"], "חשבון": ["jeshbón", "cuenta"], "איזה": ["éize", "qué (exclamación)"], "יופי!": ["yófi", "lindo"], "קר": ["kar", "frío"], "ים": ["yam", "mar"]}};
+
+/* ---------- utilidades ---------- */
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* arte e efeitos compartilhados entre o funil e o app (gerado a partir de src/art.js) */
+const rndA = a => a[Math.floor(Math.random() * a.length)];
+/* ---------- arte ---------- */
+const mascot = (cls='m') => `<svg class="${cls}" viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#fff"/><g><ellipse cx="22" cy="24" rx="5" ry="8" fill="#d39a5a" transform="rotate(-25 22 24)"/><ellipse cx="58" cy="24" rx="5" ry="8" fill="#d39a5a" transform="rotate(25 58 24)"/><circle cx="34" cy="17" r="5" fill="#b9793b"/><circle cx="40" cy="15" r="5.5" fill="#b9793b"/><circle cx="46" cy="17" r="5" fill="#b9793b"/><ellipse cx="40" cy="38" rx="21" ry="19" fill="#e8b676"/><ellipse cx="40" cy="53" rx="15" ry="11" fill="#f6d9ae"/><circle cx="32" cy="36" r="3.4" fill="#1d2340"/><circle cx="48" cy="36" r="3.4" fill="#1d2340"/><circle cx="33.2" cy="34.8" r="1.1" fill="#fff"/><circle cx="49.2" cy="34.8" r="1.1" fill="#fff"/><ellipse cx="26" cy="44" rx="4" ry="2.5" fill="#ff9aa8" opacity=".7"/><ellipse cx="54" cy="44" rx="4" ry="2.5" fill="#ff9aa8" opacity=".7"/><ellipse cx="35" cy="50" rx="1.6" ry="2.2" fill="#8a5a2b"/><ellipse cx="45" cy="50" rx="1.6" ry="2.2" fill="#8a5a2b"/><path d="M34 56q6 5 12 0" stroke="#8a5a2b" stroke-width="2.2" fill="none" stroke-linecap="round"/></g><path d="M64 60l4 2-4 2-2 4-2-4-4-2 4-2 2-4z" fill="#ffc83a"/></svg>`;
+const PEOPLE = {
+  Noa:{skin:'#f3c9a5',hair:'#2a1a14',style:'long',shirt:'#ff8a3d'},
+  Avi:{skin:'#e3b08a',hair:'#3b2416',style:'short',shirt:'#1f56d6'},
+  Sara:{skin:'#f6d3b6',hair:'#7a4a2a',style:'curly',shirt:'#16a06f',glasses:true},
+  Itai:{skin:'#c98e66',hair:'#1d1d1d',style:'curly',shirt:'#00897b'},
+  Rina:{skin:'#f1c7a8',hair:'#b5562a',style:'long',shirt:'#8a6bff'},
+  Yossi:{skin:'#e7b896',hair:'#9a9a9a',style:'short',shirt:'#6d4c41',glasses:true}
+};
+function person(name, x=0, y=0, s=1){
+  const p = PEOPLE[name] || PEOPLE.Noa;
+  let back = '', front = '';
+  if (p.style === 'long') { back = `<path d="M-30 -8q0-36 30-36t30 36v46h-60z" fill="${p.hair}"/>`; front = `<path d="M-26 -14q2-28 26-28t26 28q-14-12-26-14-12 4-26 14z" fill="${p.hair}"/>`; }
+  if (p.style === 'short') { front = `<path d="M-25 -12q0-30 25-30t25 30q-4-14-25-16-21 2-25 16z" fill="${p.hair}"/>`; }
+  if (p.style === 'curly') { back = `<g fill="${p.hair}"><circle cx="-24" cy="-14" r="11"/><circle cx="24" cy="-14" r="11"/><circle cx="-26" cy="4" r="10"/><circle cx="26" cy="4" r="10"/></g>`; front = `<g fill="${p.hair}"><circle cx="-16" cy="-30" r="12"/><circle cx="0" cy="-36" r="13"/><circle cx="16" cy="-30" r="12"/></g>`; }
+  const gl = p.glasses ? `<g fill="none" stroke="#1d2340" stroke-width="2.4"><circle cx="-10" cy="-6" r="7"/><circle cx="10" cy="-6" r="7"/><path d="M-3 -6h6"/></g>` : '';
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="enter enter-${name}"><g class="bob bob-${name}">${back}<path d="M-40 70q0-34 40-34t40 34z" fill="${p.shirt}"/><rect x="-9" y="18" width="18" height="20" rx="6" fill="${p.skin}"/><ellipse cx="0" cy="-4" rx="26" ry="28" fill="${p.skin}"/>${front}<g class="eyes"><circle cx="-10" cy="-5" r="3.2" fill="#1d2340"/><circle cx="10" cy="-5" r="3.2" fill="#1d2340"/></g><ellipse cx="-17" cy="5" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><ellipse cx="17" cy="5" rx="4.5" ry="2.6" fill="#ff9aa8" opacity=".7"/><path d="M-7 9q7 6 14 0" stroke="#7a3b2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>${gl}</g></g></g>`;
+}
+const avatar = name => `<svg viewBox="-42 -46 84 116"><clipPath id="c${name}"><circle cx="0" cy="12" r="40"/></clipPath><circle cx="0" cy="12" r="40" fill="#e5edff"/><g clip-path="url(#c${name})">${person(name, 0, 4, .95)}</g></svg>`;
+function lights(w, y, amp){ let d = `M0 ${y} Q${w/2} ${y+amp} ${w} ${y}`, dots = ''; for (let i = 1; i < 9; i++) { const t = i / 9, xx = t * w, yy = (1-t)*(1-t)*y + 2*(1-t)*t*(y+amp) + t*t*y; dots += `<circle cx="${xx}" cy="${yy+4}" r="4" fill="#ffd96a"/><circle class="bulb" style="animation-delay:${(i*.18).toFixed(2)}s" cx="${xx}" cy="${yy+4}" r="9" fill="#ffd96a" opacity=".25"/>`; } return `<path d="${d}" stroke="#20223f" stroke-width="2" fill="none"/>${dots}`; }
+function skyline(w, base, col){ const b = [[0,60,30],[34,95,26],[64,70,34],[102,130,24],[130,85,30],[166,110,22],[192,64,36],[232,120,26],[262,80,30],[296,100,26],[326,70,34]]; return b.filter(r => r[0] < w).map(([x,h,ww]) => `<rect x="${x}" y="${base-h}" width="${ww}" height="${h}" fill="${col}"/>${h>90?`<g fill="#ffd96a" opacity=".55">${[0,1,2,3].map(k=>`<rect x="${x+5}" y="${base-h+12+k*18}" width="5" height="6"/><rect x="${x+ww-10}" y="${base-h+12+k*18}" width="5" height="6"/>`).join('')}</g>`:''}`).join(''); }
+const heroArt = () => `<svg viewBox="0 0 360 300"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f7a"/><stop offset=".55" stop-color="#8a4f9e"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7be0"/><stop offset=".6" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ffd08a"/></linearGradient></defs><rect width="360" height="300" fill="url(#sk)"/><rect class="sky2" width="360" height="300" fill="url(#sk2)" opacity="0"/>${[[24,30],[70,18],[140,44],[200,22],[250,52],[320,26],[100,70],[300,80]].map(([x,y],k)=>`<circle class="star" style="animation-delay:${k*.4}s" cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}<g class="sun"><circle cx="290" cy="150" r="46" fill="#ffd0a0" opacity=".25"/><circle cx="290" cy="150" r="34" fill="#ffd0a0" opacity=".9"/></g><g class="cloud c1" fill="#fff" opacity=".55"><ellipse cx="0" cy="110" rx="26" ry="9"/><ellipse cx="16" cy="104" rx="16" ry="9"/></g><g class="cloud c2" fill="#fff" opacity=".4"><ellipse cx="0" cy="72" rx="20" ry="7"/><ellipse cx="12" cy="67" rx="12" ry="7"/></g><g class="plane"><g transform="translate(0 58) scale(.45)" fill="#fff"><path d="M0 0h40l10 -6h4l-5 8 5 8h-4l-10-6H0z"/><path d="M14 0l8-14h6l-4 14zM14 4l8 14h6l-4-14z"/></g></g>${skyline(360,200,'#3a2d63')}<rect y="196" width="360" height="30" fill="#4a6fd1"/><g class="waves"><path d="M-40 206h440M-40 216h440" stroke="#9fc0ff" stroke-width="2" stroke-dasharray="14 10" opacity=".6"/></g><rect y="226" width="360" height="74" fill="#e8c79a"/>${lights(360,30,40)}${person('Noa',110,232,1.1)}${person('Avi',250,236,1.1)}</svg>`;
+function scenArt(id){
+  const W = 160, H = 96;
+  if (id === 'cafe') return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fbe9d2"/><rect x="18" y="16" width="44" height="30" rx="3" fill="#bfe1ff" stroke="#fff" stroke-width="3"/><path d="M100 0v14M124 0v14M148 0v14" stroke="#333" stroke-width="2"/><path d="M93 14h14l-3 8h-8zM117 14h14l-3 8h-8zM141 14h14l-3 8h-8z" fill="#2f2f2f"/><circle cx="100" cy="24" r="3" fill="#ffd96a"/><circle cx="124" cy="24" r="3" fill="#ffd96a"/><circle cx="148" cy="24" r="3" fill="#ffd96a"/><rect x="84" y="40" width="34" height="18" rx="3" fill="#3b3b3b"/><circle cx="110" cy="49" r="3" fill="#ff8a3d"/><rect y="58" width="${W}" height="38" fill="#9a5b2e"/><rect y="58" width="${W}" height="6" fill="#b8733e"/><path d="M128 50h12v8h-12z" fill="#fff"/><path d="M140 52a3 3 0 0 1 0 5" stroke="#fff" stroke-width="2" fill="none"/></svg>`;
+  if (id === 'mercado') return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#f7e7c6"/>${[0,54,108].map((x,i)=>`<g transform="translate(${x+4} 10)"><path d="M0 0h46v14H0z" fill="${['#1f56d6','#ff8a3d','#16a06f'][i]}"/>${[0,1,2,3,4].map(k=>`<path d="M${k*9.2} 0h4.6v14h-4.6z" fill="#fff" opacity=".85"/>`).join('')}<path d="M0 14q5.75 6 11.5 0t11.5 0 11.5 0 11.5 0" fill="${['#1f56d6','#ff8a3d','#16a06f'][i]}"/><rect x="2" y="20" width="42" height="40" fill="#c98a4a"/><rect x="2" y="44" width="42" height="16" fill="#8f5a2a"/>${[0,1,2,3].map(k=>`<circle cx="${8+k*10}" cy="40" r="5" fill="${['#ff5a5f','#ffc83a','#7ac74f','#ff8a3d'][(k+i)%4]}"/>`).join('')}</g>`).join('')}<rect y="72" width="${W}" height="24" fill="#d9b98a"/></svg>`;
+  if (id === 'rua') return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#cfe6ff"/><rect x="6" y="14" width="56" height="58" fill="#f2efe8"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${12+c*17}" y="${20+r*16}" width="11" height="10" fill="#7fb2ff"/>`).join('')).join('')}<rect x="98" y="10" width="56" height="62" fill="#fff6e0"/><rect y="72" width="${W}" height="24" fill="#5b6275"/><path d="M0 84h${W}" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/><rect x="70" y="40" width="4" height="34" fill="#3a3a3a"/><rect x="62" y="28" width="22" height="14" rx="3" fill="#16a06f"/><text x="73" y="38.5" font-size="8" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">BUS</text><rect x="90" y="52" width="66" height="26" rx="6" fill="#1f56d6"/><rect x="96" y="56" width="12" height="9" fill="#cfe6ff"/><rect x="112" y="56" width="12" height="9" fill="#cfe6ff"/><rect x="128" y="56" width="12" height="9" fill="#cfe6ff"/><circle cx="104" cy="79" r="5" fill="#222"/><circle cx="144" cy="79" r="5" fill="#222"/></svg>`;
+  if (id === 'biblia') return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#e9dcc2"/>${[0,1,2,3,4].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${c*28+(r%2?-14:0)}" y="${r*20}" width="26" height="18" rx="2" fill="#d8c59f"/>`).join('')).join('')}<rect x="28" y="22" width="104" height="54" rx="4" fill="#fff8e6" stroke="#b9934f" stroke-width="2"/><rect x="18" y="18" width="12" height="62" rx="6" fill="#9a6a33"/><rect x="130" y="18" width="12" height="62" rx="6" fill="#9a6a33"/><text x="80" y="46" font-size="17" text-anchor="middle" fill="#5a3b14" font-family="Fredoka,Arial" font-weight="700" direction="rtl">בְּרֵאשִׁית</text><path d="M44 58h72M44 66h56" stroke="#c9ab72" stroke-width="3" stroke-linecap="round"/></svg>`;
+  return '';
+}
+function coverArt(kind){
+  const W = 160, H = 100, sky = (a, b) => `<defs><linearGradient id="g${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g${kind})"/>`;
+  const plane = (x, y, c='#fff') => `<g transform="translate(${x} ${y})" fill="${c}"><path d="M0 0h40l10 -6h4l-5 8 5 8h-4l-10-6H0z"/><path d="M14 0l8-14h6l-4 14zM14 4l8 14h6l-4-14z"/></g>`;
+  switch (kind) {
+    case 'airport': return `<svg viewBox="0 0 ${W} ${H}">${sky('#7fb7ff','#d9ecff')}${plane(40,34)}<rect y="70" width="${W}" height="30" fill="#c8ccd8"/><rect x="10" y="52" width="140" height="22" fill="#eef1f8"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${16+i*19}" y="56" width="14" height="12" fill="#7fb7ff"/>`).join('')}</svg>`;
+    case 'cafe': return scenArt('cafe').replace('viewBox="0 0 160 96"', `viewBox="0 0 ${W} ${H}"`);
+    case 'market': return scenArt('mercado').replace('viewBox="0 0 160 96"', `viewBox="0 0 ${W} ${H}"`);
+    case 'street': return scenArt('rua').replace('viewBox="0 0 160 96"', `viewBox="0 0 ${W} ${H}"`);
+    case 'beach': return `<svg viewBox="0 0 ${W} ${H}">${sky('#ff9a6b','#ffd29a')}<circle cx="110" cy="58" r="20" fill="#fff1c9"/><rect y="58" width="${W}" height="20" fill="#4a7fe0"/><path d="M0 64h${W}M0 70h${W}" stroke="#9fc0ff" stroke-width="2" opacity=".6"/><rect y="78" width="${W}" height="22" fill="#f1d199"/><path d="M30 80q2-26 6-34" stroke="#7a4a2a" stroke-width="4" fill="none"/><g fill="#2f9a5a"><path d="M36 46q-16-6-24 2 12-2 24 0z"/><path d="M36 46q14-10 24-4-12 0-24 6z"/><path d="M36 46q-4-14 6-18-4 8-6 18z"/></g></svg>`;
+    case 'dinner': return `<svg viewBox="0 0 ${W} ${H}">${sky('#3b2a55','#5a3f70')}<rect x="0" y="60" width="${W}" height="40" fill="#fff"/><rect x="0" y="60" width="${W}" height="6" fill="#e6e0f0"/><rect x="58" y="34" width="6" height="26" fill="#fff8e0"/><rect x="96" y="34" width="6" height="26" fill="#fff8e0"/><path d="M61 24q4 6 0 10-4-4 0-10zM99 24q4 6 0 10-4-4 0-10z" fill="#ffc83a"/><circle cx="61" cy="29" r="9" fill="#ffc83a" opacity=".25"/><circle cx="99" cy="29" r="9" fill="#ffc83a" opacity=".25"/><ellipse cx="80" cy="74" rx="22" ry="9" fill="#d99a4a"/><path d="M62 72q9-6 18 0t18 0" stroke="#b9793b" stroke-width="3" fill="none"/></svg>`;
+    case 'jerusalem': return `<svg viewBox="0 0 ${W} ${H}">${sky('#ffcf8a','#ffe7c2')}<rect y="40" width="${W}" height="60" fill="#e7cf9d"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*20}" y="30" width="12" height="12" fill="#e7cf9d"/>`).join('')}${[0,1,2].map(r=>[0,1,2,3,4,5,6,7,8].map(c=>`<rect x="${c*20-(r%2?10:0)}" y="${46+r*14}" width="18" height="12" rx="1" fill="#d9bd85"/>`).join('')).join('')}<path d="M64 100V70q16-20 32 0v30z" fill="#7a5a2e"/></svg>`;
+    case 'plane': return `<svg viewBox="0 0 ${W} ${H}">${sky('#16205a','#3b4fa0')}<circle cx="124" cy="24" r="10" fill="#fff6c9"/>${[[20,16],[60,30],[90,12],[140,50],[30,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" fill="#fff"/>`).join('')}${plane(50,56,'#ffc83a')}</svg>`;
+    case 'hotel': return `<svg viewBox="0 0 ${W} ${H}">${sky('#ff9f7a','#ffd7a8')}<circle cx="128" cy="30" r="12" fill="#fff1c9"/><rect y="78" width="${W}" height="22" fill="#4a7fe0"/><rect x="30" y="18" width="62" height="64" fill="#f4f6fb"/><rect x="30" y="18" width="62" height="10" fill="#1f56d6"/><text x="61" y="26" font-size="7" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">HOTEL</text>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${36+c*14}" y="${33+r*11}" width="8" height="6" fill="${(r+c)%3?'#9fc6ff':'#ffd96a'}"/>`).join('')).join('')}<rect x="54" y="70" width="14" height="12" fill="#8a5a2b"/><path d="M110 82v-26" stroke="#5a7d2b" stroke-width="3"/><path d="M110 56q-12 0-16 8M110 56q12 0 16 8M110 56q-8-8-16-6M110 56q8-8 16-6" stroke="#4f9a3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+    case 'bus': return `<svg viewBox="0 0 ${W} ${H}">${sky('#8ec5ff','#e3f1ff')}<rect y="74" width="${W}" height="26" fill="#9aa3b5"/><path d="M0 87h${W}" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/><rect x="18" y="38" width="104" height="38" rx="8" fill="#16a06f"/><rect x="18" y="38" width="104" height="8" rx="4" fill="#0f7f57"/>${[0,1,2,3,4].map(i=>`<rect x="${26+i*18}" y="50" width="13" height="12" rx="2" fill="#d8f1ff"/>`).join('')}<rect x="112" y="50" width="8" height="18" rx="2" fill="#d8f1ff"/><circle cx="40" cy="77" r="7" fill="#2b2f3a"/><circle cx="100" cy="77" r="7" fill="#2b2f3a"/><circle cx="40" cy="77" r="3" fill="#bfc6d4"/><circle cx="100" cy="77" r="3" fill="#bfc6d4"/><rect x="132" y="30" width="3" height="46" fill="#5b6478"/><rect x="126" y="22" width="16" height="12" rx="2" fill="#1f56d6"/><text x="134" y="31" font-size="8" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">5</text></svg>`;
+    case 'pharmacy': return `<svg viewBox="0 0 ${W} ${H}">${sky('#dff5ec','#f4fbf8')}<rect x="20" y="24" width="120" height="76" fill="#fff"/><rect x="20" y="24" width="120" height="14" fill="#16a06f"/><rect x="70" y="8" width="20" height="20" rx="3" fill="#16a06f"/><path d="M80 12v12M74 18h12" stroke="#fff" stroke-width="4"/>${[0,1,2].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${28+c*18}" y="${44+r*16}" width="12" height="11" rx="2" fill="${['#ff8a8a','#8ab4ff','#ffd96a','#9be3c3'][(r*2+c)%4]}"/>`).join('')).join('')}<rect x="20" y="92" width="120" height="8" fill="#c9e9db"/></svg>`;
+    case 'calendar': return `<svg viewBox="0 0 ${W} ${H}">${sky('#ffe6b0','#fff6de')}<rect x="38" y="16" width="84" height="76" rx="8" fill="#fff" stroke="#e5d3a6" stroke-width="2"/><rect x="38" y="16" width="84" height="18" rx="8" fill="#ff5a5f"/><rect x="38" y="26" width="84" height="8" fill="#ff5a5f"/><rect x="54" y="10" width="5" height="12" rx="2" fill="#555"/><rect x="101" y="10" width="5" height="12" rx="2" fill="#555"/>${[0,1,2,3].map(r=>[0,1,2,3,4,5,6].map(c=>`<rect x="${44+c*11}" y="${40+r*12}" width="8" height="8" rx="2" fill="${r===1&&c===1?'#1f56d6':c===6?'#ffd2d3':'#eef1f8'}"/>`).join('')).join('')}</svg>`;
+    case 'party': return `<svg viewBox="0 0 ${W} ${H}">${sky('#6b4fd8','#a77bff')}${[[16,14,'#ffc83a'],[44,8,'#ff5a8a'],[118,12,'#5ee0b0'],[142,22,'#ffc83a'],[28,40,'#5ee0b0'],[134,46,'#ff5a8a']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="5" height="9" rx="1" fill="${c}" transform="rotate(${x%40-20} ${x} ${y})"/>`).join('')}<path d="M0 20q40 14 80 0t80 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/>${[10,30,50,70,90,110,130,150].map((x,i)=>`<path d="M${x} ${21+(i%2?-3:3)}l5 9h-10z" fill="${['#ffc83a','#ff5a8a','#5ee0b0'][i%3]}"/>`).join('')}<rect x="52" y="60" width="56" height="28" rx="4" fill="#fff"/><rect x="52" y="60" width="56" height="8" rx="4" fill="#ff8ab0"/><rect x="60" y="48" width="44" height="14" rx="3" fill="#ffe1ea"/>${[68,80,92].map(x=>`<rect x="${x}" y="38" width="3" height="11" fill="#fff"/><path d="M${x+1.5} 31q-3 4 0 7q3-3 0-7z" fill="#ffc83a"/>`).join('')}<rect y="88" width="${W}" height="12" fill="#4b36a8"/></svg>`;
+    case 'restaurant': return `<svg viewBox="0 0 ${W} ${H}">${sky('#ff8a5c','#ffcf8f')}<circle cx="120" cy="44" r="16" fill="#fff1c9"/><rect y="52" width="${W}" height="18" fill="#3d6fd6"/><path d="M0 58h${W}M0 64h${W}" stroke="#9fc0ff" stroke-width="1.5" opacity=".6"/><rect y="70" width="${W}" height="30" fill="#7a4a2a"/><ellipse cx="80" cy="76" rx="44" ry="7" fill="#fff"/><circle cx="64" cy="73" r="7" fill="#f4f6fb" stroke="#ddd"/><circle cx="96" cy="73" r="7" fill="#f4f6fb" stroke="#ddd"/><rect x="78" y="58" width="4" height="14" fill="#cfe7ff" opacity=".9"/><path d="M78 58h4l-1 -6h-2z" fill="#ffc83a"/><path d="M30 70v-30M30 40q-8 2-10 10M30 40q8 2 10 10" stroke="#1d2340" stroke-width="2" fill="none"/></svg>`;
+    case 'deadsea': return `<svg viewBox="0 0 ${W} ${H}">${sky('#ffd27a','#fff0c8')}<circle cx="34" cy="26" r="14" fill="#fff6d6"/><path d="M0 52l24-16 22 12 26-20 30 18 22-10 36 16v10H0z" fill="#d8a46b"/><path d="M0 56l30-10 26 8 34-12 30 10 40-6v8H0z" fill="#c08850"/><rect y="62" width="${W}" height="38" fill="#5fc3d8"/><path d="M0 70h${W}M0 80h${W}" stroke="#bfeaf3" stroke-width="2" opacity=".7"/><ellipse cx="96" cy="74" rx="14" ry="4" fill="#ffe0c2"/><circle cx="84" cy="72" r="4" fill="#ffe0c2"/><path d="M98 71l6-6" stroke="#ffe0c2" stroke-width="3" stroke-linecap="round"/><rect x="104" y="58" width="12" height="7" rx="2" fill="#ff5a8a"/>${[[20,90],[50,94],[130,92]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="2.5" fill="#f4f6fb"/>`).join('')}</svg>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#e5edff"/></svg>`;
+}
+const arrivalArt = name => `<svg viewBox="0 0 360 250"><rect width="360" height="250" fill="#cfd9ee"/><rect y="0" width="360" height="44" fill="#b8c4e0"/><rect x="20" y="54" width="140" height="22" rx="4" fill="#1d2a5e"/><text x="90" y="70" font-size="12" text-anchor="middle" fill="#ffc83a" font-family="Arial" font-weight="700">הַגָּעוֹת · LLEGADAS</text>${[0,1,2,3].map(i=>`<rect x="${200+i*40}" y="50" width="34" height="110" fill="#e9f1ff" stroke="#fff" stroke-width="3"/>`).join('')}<rect y="190" width="360" height="60" fill="#9aa6c2"/><path d="M0 190h360" stroke="#7d89a6" stroke-width="3"/>${person('Noa',130,196,1.35)}<g transform="translate(170 150) rotate(-4)"><rect x="0" y="0" width="120" height="58" rx="6" fill="#fff" stroke="#1f56d6" stroke-width="4"/><text x="60" y="24" font-size="13" text-anchor="middle" fill="#6f7287" font-family="Nunito,Arial" font-weight="800">BIENVENIDO(A)</text><text x="60" y="46" font-size="20" text-anchor="middle" fill="#1d2340" font-family="Fredoka,Arial" font-weight="700">${esc((name||'').slice(0,12))}</text></g><rect x="118" y="196" width="10" height="12" rx="3" fill="#f3c9a5"/><rect x="226" y="196" width="10" height="12" rx="3" fill="#f3c9a5"/></svg>`;
+const guarArt = () => `<svg viewBox="0 0 84 84"><path d="M42 4l8 6 10-1 4 9 9 4-1 10 6 8-6 8 1 10-9 4-4 9-10-1-8 6-8-6-10 1-4-9-9-4 1-10-6-8 6-8-1-10 9-4 4-9 10 1z" fill="#ffc83a"/><circle cx="42" cy="42" r="24" fill="#fff"/><text x="42" y="46" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="#1f56d6">7</text><text x="42" y="58" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="9" fill="#1d2340">días</text></svg>`;
+
+/* ---------- efeitos ---------- */
+const cv = document.getElementById('fx'), cx = cv && cv.getContext ? cv.getContext('2d') : null; let parts = [], rings = [], raf = 0;
+function fit(){ if (!cx) return; cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+if (cx && typeof addEventListener === 'function') addEventListener('resize', fit); fit();
+const COLS = ['#1f56d6','#ffc83a','#16a06f','#ff8a3d','#ff5a8a','#8a6bff','#ffffff'];
+function burst(x, y, n = 40, ring = true){
+  if (!cx) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 6; parts.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, r: 3 + Math.random() * 4, c: rndA(COLS), life: 60 + Math.random() * 40, rot: Math.random() * 6, sq: Math.random() < .5}); }
+  if (ring) rings.push({x, y, r: 10, life: 30});
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function rain(n = 120){ if (!cx) return; for (let i = 0; i < n; i++) parts.push({x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, r: 3 + Math.random() * 4, c: rndA(COLS), life: 200, rot: Math.random() * 6, sq: Math.random() < .6}); if (!raf) raf = requestAnimationFrame(tick); }
+function tick(){
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.life-- > 0 && p.y < innerHeight + 30);
+  rings = rings.filter(r => r.life-- > 0);
+  for (const r of rings) { r.r += 4; cx.strokeStyle = `rgba(255,200,58,${r.life / 30})`; cx.lineWidth = 6; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 7); cx.stroke(); }
+  for (const p of parts) { p.vy += .18; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += .1; cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life / 30); if (p.sq) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); } else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); } }
+  cx.globalAlpha = 1;
+  raf = parts.length || rings.length ? requestAnimationFrame(tick) : 0;
+}
+function burstAt(el, n){ if (!cx) return; if (!el || !el.getBoundingClientRect) return burst(innerWidth / 2, innerHeight / 2, n); const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, n); }
+
+
+/* ---------- efeitos sonoros ----------
+   Gerados aqui como pequenos arquivos WAV e tocados por <audio>, que funciona mesmo com o iPhone no silencioso
+   (o Web Audio fica mudo nesse caso). */
+const SFX = (() => {
+  const RATE = 22050, cache = {};
+  const DEF = {
+    xp:   [[988, 0, .09, 'sq'], [1319, .08, .32, 'sq']],                 // moedinha
+    big:  [[784, 0, .1, 'sq'], [988, .08, .1, 'sq'], [1319, .16, .12, 'sq'], [1568, .26, .35, 'sq']],
+    ok:   [[660, 0, .12, 'tri'], [990, .09, .2, 'tri']],
+    bad:  [[220, 0, .14, 'saw'], [175, .12, .22, 'saw']],
+    star: [[784, 0, .14, 'tri'], [988, .12, .14, 'tri'], [1318, .24, .14, 'tri'], [1568, .36, .4, 'tri']],
+    tap:  [[880, 0, .06, 'tri']]
+  };
+  function wav(notes){
+    const len = Math.ceil(RATE * Math.max(...notes.map(n => n[1] + n[2])) + RATE * .05), buf = new Float32Array(len);
+    for (const [f, st, du, ty] of notes) {
+      const s0 = Math.floor(st * RATE), n = Math.floor(du * RATE);
+      for (let i = 0; i < n; i++) {
+        const t = i / RATE, ph = (f * t) % 1;
+        let v = ty === 'sq' ? (ph < .5 ? 1 : -1) * .5 + Math.sin(2 * Math.PI * f * t) * .5 : ty === 'saw' ? (2 * ph - 1) * .6 : 1 - 4 * Math.abs(ph - .5);
+        const env = Math.min(1, i / (RATE * .005)) * Math.exp(-4 * t / du);
+        buf[s0 + i] += v * env * .35;
+      }
+    }
+    const dv = new DataView(new ArrayBuffer(44 + len * 2)), w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, RATE, true); dv.setUint32(28, RATE * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, buf[i])) * 32767, true);
+    return URL.createObjectURL(new Blob([dv], {type: 'audio/wav'}));
+  }
+  function play(kind){
+    try {
+      if (typeof Audio === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return;
+      const url = cache[kind] || (cache[kind] = wav(DEF[kind] || DEF.tap));
+      const a = new Audio(url); a.volume = .55; const p = a.play(); if (p) p.catch(() => {});
+    } catch (e) {}
+  }
+  return { play };
+})();
+
+/* ---------- cenas animadas da abertura (360x300) ---------- */
+const heroCafe = () => `<svg viewBox="0 0 360 300"><rect width="360" height="300" fill="#fbe2c4"/><rect y="0" width="360" height="22" fill="#f1cfa6"/>
+<clipPath id="wcl"><rect x="27" y="47" width="124" height="94"/></clipPath><rect x="24" y="44" width="130" height="100" rx="6" fill="#9fd0ff"/>
+<g clip-path="url(#wcl)"><circle class="sun" cx="120" cy="80" r="16" fill="#fff1b0"/><g class="cloud" fill="#fff" opacity=".9"><ellipse cx="0" cy="76" rx="22" ry="8"/><ellipse cx="14" cy="70" rx="13" ry="8"/></g><g class="cloud c2" fill="#fff" opacity=".7"><ellipse cx="0" cy="112" rx="18" ry="6"/><ellipse cx="10" cy="107" rx="10" ry="6"/></g><rect x="27" y="118" width="124" height="23" fill="#7aa6e8"/></g>
+<path d="M89 44v100M24 94h130" stroke="#fff" stroke-width="6"/><rect x="24" y="44" width="130" height="100" rx="6" fill="none" stroke="#fff" stroke-width="7"/>
+${[200,262,324].map((x,k)=>`<g class="swing" style="transform-origin:${x}px 0;animation-delay:-${k*.7}s"><path d="M${x} 0v44" stroke="#333" stroke-width="2"/><path d="M${x-17} 44h34l-7 17h-20z" fill="#2f2f2f"/><circle cx="${x}" cy="64" r="6" fill="#ffd96a"/><circle class="bulb" cx="${x}" cy="68" r="24" fill="#ffd96a" opacity=".22"/></g>`).join('')}
+<g transform="translate(190 98)"><rect width="140" height="78" rx="8" fill="#2f3b33" stroke="#9a5b2e" stroke-width="5"/><text x="70" y="24" font-size="13" text-anchor="middle" fill="#ffc83a" font-family="Fredoka,Arial" font-weight="700">MENU · תַּפְרִיט</text><text x="118" y="46" font-size="15" text-anchor="end" fill="#fff" font-family="Fredoka,Arial" font-weight="600" direction="rtl">קָפֶה</text><text x="22" y="46" font-size="13" fill="#9fe0b8" font-family="Fredoka,Arial">12 ₪</text><text x="118" y="66" font-size="15" text-anchor="end" fill="#fff" font-family="Fredoka,Arial" font-weight="600" direction="rtl">עוּגָה</text><text x="22" y="66" font-size="13" fill="#9fe0b8" font-family="Fredoka,Arial">18 ₪</text></g>
+${person('Noa',110,226,1.1)}${person('Avi',250,230,1.1)}
+<rect y="252" width="360" height="48" fill="#9a5b2e"/><rect y="252" width="360" height="8" fill="#b8733e"/>
+${[[150,'#fff'],[208,'#ffc83a']].map(([x,c],k)=>`<g><path d="M${x} 238h20v14h-20z" fill="${c}"/><path d="M${x+20} 241a4.5 4.5 0 0 1 0 8" stroke="${c}" stroke-width="3" fill="none"/><ellipse cx="${x+10}" cy="253" rx="15" ry="3" fill="#7a4520"/>${[0,1].map(j=>`<path class="steam" style="animation-delay:${k*.6+j*.9}s" d="M${x+6+j*8} 232q-5-7 0-14t0-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}</g>`).join('')}</svg>`;
+
+const heroMarket = () => `<svg viewBox="0 0 360 300"><rect width="360" height="300" fill="#bfe3ff"/><circle class="sun" cx="300" cy="40" r="20" fill="#fff1b0"/><g class="cloud" fill="#fff" opacity=".85"><ellipse cx="0" cy="40" rx="24" ry="8"/><ellipse cx="14" cy="34" rx="14" ry="8"/></g>
+<rect y="70" width="360" height="160" fill="#f2dfb8"/>${[0,1,2,3,4,5,6,7,8].map(c=>`<rect x="${c*42-6}" y="78" width="38" height="14" rx="2" fill="#e7cf9d"/>`).join('')}
+<g class="swing" style="transform-origin:180px 70px"><path d="M180 70v12" stroke="#333" stroke-width="2"/><rect x="146" y="82" width="68" height="26" rx="5" fill="#1f56d6"/><text x="180" y="101" font-size="16" text-anchor="middle" fill="#fff" font-family="Fredoka,Arial" font-weight="700" direction="rtl">שׁוּק</text></g>
+${[0,1,2].map(i=>{const x=8+i*118, col=['#e5484d','#16a06f','#ff8a3d'][i]; return `<g transform="translate(${x} 112)"><g class="flap" style="transform-origin:${x}px 112px;animation-delay:-${i*.5}s"><path d="M0 0h108v20H0z" fill="${col}"/>${[0,1,2,3,4,5].map(k=>`<path d="M${k*18+9} 0h9v20h-9z" fill="#fff" opacity=".9"/>`).join('')}<path d="M0 20q9 8 18 0t18 0 18 0 18 0 18 0 18 0" fill="${col}"/></g><rect x="6" y="30" width="96" height="62" fill="#c98a4a"/><rect x="6" y="62" width="96" height="30" fill="#8f5a2a"/>${[0,1,2,3,4,5].map(k=>`<circle class="fruit" style="animation-delay:${(k*.23+i*.4).toFixed(2)}s" cx="${16+k*15}" cy="56" r="7" fill="${['#ff5a5f','#ffc83a','#7ac74f','#ff8a3d','#a259ff','#ff5a5f'][(k+i)%6]}"/>`).join('')}<rect x="30" y="70" width="48" height="14" rx="3" fill="#fff"/><text x="54" y="81" font-size="10" text-anchor="middle" fill="#1d2340" font-family="Fredoka,Arial" font-weight="700">${[5,8,10][i]} ₪</text></g>`;}).join('')}
+${person('Noa',110,230,1.1)}${person('Avi',250,234,1.1)}<rect y="262" width="360" height="38" fill="#d9b98a"/><g fill="#c9a774">${[0,1,2,3,4,5,6,7].map(c=>`<rect x="${c*48}" y="272" width="40" height="8" rx="3"/>`).join('')}</g></svg>`;
+
+const heroAirport = () => `<svg viewBox="0 0 360 300"><defs><linearGradient id="ska" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fa2ff"/><stop offset="1" stop-color="#d9ecff"/></linearGradient></defs><rect width="360" height="300" fill="url(#ska)"/>
+<g class="cloud" fill="#fff" opacity=".9"><ellipse cx="0" cy="40" rx="30" ry="10"/><ellipse cx="18" cy="32" rx="18" ry="10"/></g><g class="cloud c2" fill="#fff" opacity=".7"><ellipse cx="0" cy="84" rx="22" ry="8"/><ellipse cx="12" cy="78" rx="13" ry="8"/></g>
+<g class="plane2"><g transform="scale(.9)" fill="#fff"><path d="M0 0h70l18-10h7l-9 14 9 14h-7L70 8H0z"/><path d="M24 0l14-24h10l-7 24zM24 8l14 24h10l-7-24z"/><rect x="10" y="1" width="50" height="3" fill="#1f56d6"/></g></g>
+<rect x="0" y="120" width="360" height="110" fill="#eef1f8"/><rect x="0" y="112" width="360" height="10" fill="#c8ccd8"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${10+i*44}" y="132" width="36" height="60" fill="#9fc6ff" stroke="#fff" stroke-width="3"/>`).join('')}
+<g transform="translate(96 130)"><rect width="168" height="66" rx="6" fill="#1d2a5e"/><text x="84" y="17" font-size="11" text-anchor="middle" fill="#ffc83a" font-family="Arial" font-weight="700">הַגָּעוֹת · LLEGADAS</text>${[['TEL AVIV','09:40'],['BOGOTÁ','10:15'],['EILAT','11:05']].map(([c,t],k)=>`<g class="row" style="animation-delay:${k*.35}s"><text x="10" y="${34+k*14}" font-size="10" fill="#fff" font-family="Arial" font-weight="700">${c}</text><text x="118" y="${34+k*14}" font-size="10" fill="#9fe0b8" font-family="Arial" font-weight="700">${t}</text><circle class="star" cx="156" cy="${31+k*14}" r="3" fill="#16e08f"/></g>`).join('')}</g>
+<rect y="230" width="360" height="70" fill="#c8ccd8"/><path d="M0 230h360" stroke="#a9afbf" stroke-width="3"/>
+${person('Noa',110,232,1.1)}${person('Avi',250,236,1.1)}<g class="bag"><rect x="160" y="250" width="34" height="44" rx="6" fill="#ff5a8a"/><rect x="170" y="240" width="14" height="12" rx="3" fill="none" stroke="#333" stroke-width="3"/><path d="M160 264h34" stroke="#fff" stroke-width="3" opacity=".7"/></g></svg>`;
+
+const COVER = {ep1:'airport',ep2:'cafe',ep3:'market',ep4:'street',ep5:'beach',ep6:'dinner',ep7:'jerusalem',ep8:'plane'};
+const SEASONS = {1: {nome: 'Primer viaje a Israel'}, 2: {nome: 'De vuelta en Israel', extra: 'Episodio nuevo cada viernes'}};
+const today = () => new Date().toLocaleDateString('en-CA', {timeZone:'America/Bogota'});
+const dayBefore = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0,10); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const g = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[S.profile.gender_form] ?? v.m) : v;
+const fill = s => String(s ?? '').replaceAll('{nome}', S.profile.display_name || 'tú');
+const T = v => esc(fill(g(v)));
+
+const I = {
+  cloud:'<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path fill="currentColor" d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path fill="#ff7a1a" d="M12 2s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s0 3 2 4c0-5 2-10 2-10z"/><path fill="#ffd166" d="M12 13s3 2 3 5a3 3 0 0 1-6 0c0-2 3-5 3-5z"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  close:'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  alef:'<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor" font-family="Rubik,sans-serif">א</text></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>',
+  crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>'
+};
+const COLORS = {Noa:'#ff7a1a',Avi:'#0038b8',Sara:'#c2185b',Itai:'#00897b',Rina:'#7b5cd6',Yossi:'#6d4c41'};
+
+/* ---------- estado ---------- */
+const DEFAULT_PROFILE = {display_name:'',gender_form:'f',goal:'',daily_goal_xp:50,xp:0,streak_current:0,streak_best:0,last_active_date:null,onboarded:false,stats:{}};
+const S = {profile:{...DEFAULT_PROFILE}, prog:{eps:{},letters:{},review:{},favs:[],ach:[],todayXp:0,todayDate:today()}, access:true, settings:{sfx:true}, epCache:{}};
+try { Object.assign(S.settings, JSON.parse(localStorage.getItem('rses_settings') || '{}')); } catch (e) {}
+const saveSettings = () => { try { localStorage.setItem('rses_settings', JSON.stringify(S.settings)); } catch (e) {} };
+function rollDay(){ if (S.prog.todayDate !== today()) { S.prog.todayDate = today(); S.prog.todayXp = 0; } }
+
+/* níveis */
+const levelStart = n => 50 * n * (n - 1);
+const levelOf = xp => { let n = 1; while (xp >= levelStart(n + 1)) n++; return n; };
+const TITLES = [[1,'Turista'],[2,'Mochilero'],[3,'Viajero'],[5,'Explorador'],[7,'Casi local'],[10,'Residente'],[15,'Sabra']];
+const titleOf = n => TITLES.filter(t => t[0] <= n).pop()[1];
+
+/* conquistas */
+const ACH = [
+  {id:'first_ep', t:'Primer sello', d:'Termina el primer episodio', ok:()=>doneCount()>=1},
+  {id:'perfect', t:'Sin tropiezos', d:'Gana 3 estrellas en un episodio', ok:()=>Object.values(S.prog.eps).some(e=>e.stars===3)},
+  {id:'season1', t:'Pasaporte completo', d:'Termina los 8 episodios de la temporada 1', ok:()=>CONTENT.episodes.filter(e => (e.season || 1) === 1).every(e => (S.prog.eps[e.id]?.stars || 0) > 0)},
+  {id:'letters11', t:'Medio alfabeto', d:'Conoce 11 letras', ok:()=>Object.keys(S.prog.letters).length>=11},
+  {id:'letters22', t:'Álef-Bet completo', d:'Conoce las 22 letras', ok:()=>Object.keys(S.prog.letters).length>=22},
+  {id:'streak3', t:'Tres días seguidos', d:'Estudia 3 días seguidos', ok:()=>S.profile.streak_best>=3},
+  {id:'streak7', t:'Una semana en Israel', d:'Estudia 7 días seguidos', ok:()=>S.profile.streak_best>=7},
+  {id:'xp500', t:'500 XP', d:'Junta 500 puntos de experiencia', ok:()=>S.profile.xp>=500},
+  {id:'xp1500', t:'1.500 XP', d:'Junta 1.500 puntos de experiencia', ok:()=>S.profile.xp>=1500},
+  {id:'lab10', t:'Armador de sílabas', d:'Arma 10 sílabas en el laboratorio', ok:()=>(S.profile.stats?.lab||0)>=10},
+  {id:'fav5', t:'Coleccionista de frases', d:'Guarda 5 frases favoritas', ok:()=>S.prog.favs.length>=5},
+  {id:'review', t:'Repaso al día', d:'Acierta un ítem en el repaso', ok:()=>!!S.profile.stats?.reviewed}
+];
+const doneCount = () => CONTENT.episodes.filter(e => (S.prog.eps[e.id]?.stars || 0) > 0).length;
+
+/* ---------- armazenamento ---------- */
+function localAward(n){
+  const p = S.profile, t = today(); rollDay();
+  if (n <= 0) return;
+  if (p.last_active_date !== t) { p.streak_current = p.last_active_date === dayBefore(t) ? p.streak_current + 1 : 1; p.last_active_date = t; }
+  p.xp += n; p.streak_best = Math.max(p.streak_best, p.streak_current); S.prog.todayXp += n;
+}
+
+const Local = {
+  key:'rota_shalom_es_v1',
+  saveRaw(){ try { localStorage.setItem(this.key, JSON.stringify({profile:S.profile, prog:S.prog})); } catch (e) {} },
+  save(){ this.saveRaw(); if (window.__nuvem) window.__nuvem.agenda(); },
+  async load(){
+    try { const d = JSON.parse(localStorage.getItem(this.key) || 'null'); if (d) { S.profile = {...DEFAULT_PROFILE, ...d.profile}; Object.assign(S.prog, d.prog); } } catch (e) {}
+    S.access = true; rollDay();
+  },
+  async award(n){ localAward(n); this.save(); },
+  async saveProfile(patch){ Object.assign(S.profile, patch); this.save(); },
+  async saveEpisode(id, rec){ S.prog.eps[id] = rec; this.save(); },
+  async saveLetter(id, s){ S.prog.letters[id] = s; this.save(); },
+  async addReview(k, p){ S.prog.review[k] = p; this.save(); },
+  async removeReview(k){ delete S.prog.review[k]; this.save(); },
+  async setFav(id, on){ S.prog.favs = on ? [...new Set([...S.prog.favs, id])] : S.prog.favs.filter(x => x !== id); this.save(); },
+  async addAch(id){ if (!S.prog.ach.includes(id)) S.prog.ach.push(id); this.save(); },
+  async getEpisode(id){ return CONTENT.episodes.find(e => e.id === id); },
+  async league(){ return [{display_name:S.profile.display_name || 'Tú', xp:S.profile.xp, is_me:true}]; },
+  async reset(){ if (window.__nuvem && window.__nuvem.ok()) await window.__nuvem.push({substituir:true, dados:{v:1, profile:{...DEFAULT_PROFILE}, prog:{eps:{},letters:{},review:{},favs:[],ach:[],todayXp:0,todayDate:today()}}}); try { localStorage.removeItem(this.key); } catch (e) {} location.reload(); }
+};
+
+const Supa = {
+  url:CONFIG.url, key:CONFIG.key, sess:null, q:Promise.resolve(),
+  loadSess(){ try { this.sess = JSON.parse(localStorage.getItem('rses_sess') || 'null'); } catch (e) {} },
+  saveSess(s){ if (s && !s.expires_at) s.expires_at = Math.floor(Date.now()/1000) + (s.expires_in || 3600); this.sess = s; try { s ? localStorage.setItem('rses_sess', JSON.stringify(s)) : localStorage.removeItem('rses_sess'); } catch (e) {} },
+  fromHash(){
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) { this.saveSess({access_token:h.get('access_token'), refresh_token:h.get('refresh_token'), expires_in:+h.get('expires_in') || 3600}); history.replaceState(null, '', location.pathname); }
+  },
+  uid(){ try { return JSON.parse(atob(this.sess.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub; } catch (e) { return null; } },
+  async auth(path, body){
+    const r = await fetch(this.url + '/auth/v1/' + path, {method:'POST', headers:{apikey:this.key, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if (!r.ok) { let m = ''; try { const j = await r.json(); m = j.msg || j.error_description || j.message || ''; } catch (e) {} throw new Error(m || ('Erro ' + r.status)); }
+    return r.status === 204 ? null : r.json();
+  },
+  async ensure(){
+    if (this.sess && this.sess.expires_at - 60 < Date.now()/1000) {
+      try { this.saveSess(await this.auth('token?grant_type=refresh_token', {refresh_token:this.sess.refresh_token})); }
+      catch (e) { this.saveSess(null); throw new Error('sessao'); }
+    }
+  },
+  async req(path, opt = {}){
+    await this.ensure();
+    const r = await fetch(this.url + path, {...opt, headers:{apikey:this.key, Authorization:'Bearer ' + (this.sess?.access_token || this.key), 'Content-Type':'application/json', ...(opt.headers || {})}});
+    const tx = await r.text();
+    if (!r.ok) { if (r.status === 401) { this.saveSess(null); throw new Error('sessao'); } throw new Error(tx || ('Erro ' + r.status)); }
+    return tx ? JSON.parse(tx) : null;
+  },
+  rpc(fn, args = {}){ return this.req('/rest/v1/rpc/' + fn, {method:'POST', body:JSON.stringify(args)}); },
+  later(fn){ this.q = this.q.then(fn).catch(e => console.warn(e)); return this.q; },
+  sendOtp(email){ return this.auth('otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {email, create_user:true}); },
+  async verify(email, token){ this.saveSess(await this.auth('verify', {type:'email', email, token})); },
+  async load(){
+    const [prof, eps, lets, rev, favs, ach, tx, acc] = await Promise.all([
+      this.req('/rest/v1/profiles?select=*'),
+      this.req('/rest/v1/episode_progress?select=episode_id,stars,best_score,attempts'),
+      this.req('/rest/v1/letters_seen?select=letter_id,strength'),
+      this.req('/rest/v1/review_items?select=item_key,payload'),
+      this.req('/rest/v1/favorites?select=phrase_id'),
+      this.req('/rest/v1/user_achievements?select=achievement_id'),
+      this.rpc('today_xp'), this.rpc('has_access')
+    ]);
+    S.profile = {...DEFAULT_PROFILE, ...(prof[0] || {})}; S.profile.stats = S.profile.stats || {};
+    S.prog.eps = Object.fromEntries(eps.map(e => [e.episode_id, {stars:e.stars, best:e.best_score, attempts:e.attempts}]));
+    S.prog.letters = Object.fromEntries(lets.map(l => [l.letter_id, l.strength]));
+    S.prog.review = Object.fromEntries(rev.map(r => [r.item_key, r.payload]));
+    S.prog.favs = favs.map(f => f.phrase_id); S.prog.ach = ach.map(a => a.achievement_id);
+    S.prog.todayXp = tx || 0; S.prog.todayDate = today(); S.access = !!acc;
+  },
+  async refreshAccess(){ S.access = !!(await this.rpc('has_access')); },
+  award(n, src){ localAward(n); return this.later(async () => { const p = await this.rpc('award_xp', {p_amount:n, p_source:src || 'app'}); if (p) ['xp','streak_current','streak_best','last_active_date'].forEach(k => S.profile[k] = p[k]); }); },
+  saveProfile(patch){ Object.assign(S.profile, patch); return this.later(() => this.req('/rest/v1/profiles?id=eq.' + this.uid(), {method:'PATCH', body:JSON.stringify(patch), headers:{Prefer:'return=minimal'}})); },
+  saveEpisode(id, rec){ S.prog.eps[id] = rec; return this.later(() => this.req('/rest/v1/episode_progress', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), episode_id:id, stars:rec.stars, best_score:rec.best, attempts:rec.attempts, completed_at:new Date().toISOString(), updated_at:new Date().toISOString()})})); },
+  saveLetter(id, s){ S.prog.letters[id] = s; return this.later(() => this.req('/rest/v1/letters_seen', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), letter_id:id, strength:s, updated_at:new Date().toISOString()})})); },
+  addReview(k, p){ S.prog.review[k] = p; return this.later(() => this.req('/rest/v1/review_items', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), item_key:k, payload:p, updated_at:new Date().toISOString()})})); },
+  removeReview(k){ delete S.prog.review[k]; return this.later(() => this.req('/rest/v1/review_items?item_key=eq.' + encodeURIComponent(k), {method:'DELETE', headers:{Prefer:'return=minimal'}})); },
+  setFav(id, on){ S.prog.favs = on ? [...new Set([...S.prog.favs, id])] : S.prog.favs.filter(x => x !== id); return this.later(() => on ? this.req('/rest/v1/favorites', {method:'POST', headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), phrase_id:id})}) : this.req('/rest/v1/favorites?phrase_id=eq.' + encodeURIComponent(id), {method:'DELETE', headers:{Prefer:'return=minimal'}})); },
+  addAch(id){ if (!S.prog.ach.includes(id)) S.prog.ach.push(id); return this.later(() => this.req('/rest/v1/user_achievements', {method:'POST', headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}, body:JSON.stringify({user_id:this.uid(), achievement_id:id})})); },
+  async getEpisode(id){
+    const local = CONTENT.episodes.find(e => e.id === id);
+    if (local?.steps?.length) return local;
+    if (S.epCache[id]) return S.epCache[id];
+    const e = await this.rpc('get_episode', {p_id:id});
+    if (e) S.epCache[id] = e;
+    return e;
+  },
+  league(){ return this.rpc('weekly_league'); },
+  async logout(){ this.saveSess(null); location.reload(); }
+};
+const Store = CONFIG.demo ? Local : Supa;
+window.__store = Store;  // usado pelos testes automáticos
+
+/* ---------- login só com o e-mail da compra (CONFIG.login === 'email') ---------- */
+const EMAIL = CONFIG.login === 'email';
+const Acesso = {
+  get email(){ try { return localStorage.getItem('rses_email') || ''; } catch (e) { return ''; } },
+  set email(v){ try { v ? localStorage.setItem('rses_email', v) : localStorage.removeItem('rses_email'); } catch (e) {} },
+  cache(){ try { return JSON.parse(localStorage.getItem('rses_acesso') || 'null'); } catch (e) { return null; } },
+  async rpc(fn, args){
+    const r = await fetch(CONFIG.url + '/rest/v1/rpc/' + fn, {method:'POST', headers:{apikey:CONFIG.key, Authorization:'Bearer ' + CONFIG.key, 'Content-Type':'application/json'}, body:JSON.stringify(args)});
+    const t = await r.text();
+    if (!r.ok) { if (/locked/.test(t)) throw new Error('locked'); throw new Error(t || ('Erro ' + r.status)); }
+    return t ? JSON.parse(t) : null;
+  },
+  async check(email){
+    const j = await this.rpc('acesso_por_email', {p_email:email}); const ok = !!(j && j.ativo);
+    try { localStorage.setItem('rses_acesso', JSON.stringify({email, ok, at:Date.now()})); } catch (e) {}
+    return ok;
+  },
+  async refresh(){
+    const e = this.email; if (!e) { S.access = false; return; }
+    try { S.access = await this.check(e); }
+    catch (err) { const c = this.cache(); S.access = !!(c && c.email === e && c.ok && Date.now() - c.at < 3 * 864e5); }
+  }
+};
+if (EMAIL) {
+  const baseLoad = Local.load.bind(Local);
+  Local.load = async function(){
+    await baseLoad();
+    const c = Acesso.cache(); S.access = !!(c && c.ok && c.email === Acesso.email);
+    Acesso.refresh().then(() => { if (S.access && window.__nuvem && window.__nuvem.status === 'off') window.__nuvem.pull().then(() => { if (typeof view !== 'undefined' && ['home', 'profile'].includes(view)) render(view); }); else if (typeof view !== 'undefined' && view === 'home') render('home'); });
+  };
+  Local.getEpisode = async function(id){
+    const local = CONTENT.episodes.find(e => e.id === id);
+    if (local && local.steps && local.steps.length) return local;
+    if (S.epCache[id]) return S.epCache[id];
+    const ep = await Acesso.rpc('episodio_por_email', {p_email:Acesso.email, p_id:'es_' + id});
+    if (ep) { ep.id = id; S.epCache[id] = ep; }
+    return ep;
+  };
+}
+
+/* ---------- progresso na nuvem (pelo e-mail da compra) ---------- */
+const Nuvem = {
+  status: 'off', at: 0, timer: null, busy: null, again: false,
+  ok(){ return EMAIL && !!Acesso.email && !!S.access; },
+  snap(){ return {v:1, profile:S.profile, prog:S.prog}; },
+  merge(a, b){
+    const A = a.profile || {}, B = b.profile || {}, pa = a.prog || {}, pb = b.prog || {};
+    const bWins = (B.xp || 0) > (A.xp || 0), M = bWins ? B : A, MP = bWins ? pb : pa;
+    const stats = {}; for (const k of new Set([...Object.keys(A.stats || {}), ...Object.keys(B.stats || {})])) { const x = (A.stats || {})[k], y = (B.stats || {})[k]; stats[k] = typeof x === 'number' || typeof y === 'number' ? Math.max(+x || 0, +y || 0) : !!(x || y); }
+    const la = A.last_active_date || '', lb = B.last_active_date || '';
+    const profile = {...DEFAULT_PROFILE, ...M, xp:Math.max(A.xp || 0, B.xp || 0), streak_best:Math.max(A.streak_best || 0, B.streak_best || 0),
+      onboarded:!!(A.onboarded || B.onboarded), display_name:M.display_name || A.display_name || B.display_name || '', stats,
+      last_active_date:(la > lb ? la : lb) || null, streak_current:la === lb ? Math.max(A.streak_current || 0, B.streak_current || 0) : (la > lb ? A.streak_current : B.streak_current) || 0};
+    if (!M.onboarded) { const o = A.onboarded ? A : B; if (o.onboarded) Object.assign(profile, {gender_form:o.gender_form, goal:o.goal, daily_goal_xp:o.daily_goal_xp, display_name:profile.display_name || o.display_name}); }
+    const eps = {}; for (const k of new Set([...Object.keys(pa.eps || {}), ...Object.keys(pb.eps || {})])) { const x = (pa.eps || {})[k] || {}, y = (pb.eps || {})[k] || {}; eps[k] = {...x, ...y, stars:Math.max(x.stars || 0, y.stars || 0), best:Math.max(x.best || 0, y.best || 0), attempts:Math.max(x.attempts || 0, y.attempts || 0)}; }
+    const letters = {}; for (const k of new Set([...Object.keys(pa.letters || {}), ...Object.keys(pb.letters || {})])) letters[k] = Math.max((pa.letters || {})[k] ?? -1, (pb.letters || {})[k] ?? -1);
+    const da = pa.todayDate || '', db = pb.todayDate || '';
+    const prog = {eps, letters, review:{...(MP.review || {})}, favs:[...new Set([...(pa.favs || []), ...(pb.favs || [])])], ach:[...new Set([...(pa.ach || []), ...(pb.ach || [])])],
+      todayDate:da > db ? da : db, todayXp:da === db ? Math.max(pa.todayXp || 0, pb.todayXp || 0) : (da > db ? pa.todayXp : pb.todayXp) || 0};
+    return {profile, prog};
+  },
+  apply(d){ if (!d || !d.profile) return; const m = this.merge(this.snap(), d); S.profile = m.profile; S.prog = m.prog; rollDay(); Local.saveRaw(); },
+  async pull(){
+    if (!this.ok()) return false;
+    this.status = 'sync';
+    try { const r = await Acesso.rpc('ler_progresso', {p_email:Acesso.email}); if (r && r.dados) this.apply(r.dados); await this.push(); return true; }
+    catch (e) { this.status = 'erro'; return false; }
+  },
+  agenda(){ if (!this.ok()) return; this.status = 'pend'; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 2500); },
+  async push(opts = {}){
+    if (!this.ok()) return;
+    clearTimeout(this.timer);
+    if (this.busy) { this.again = true; return this.busy; }
+    this.busy = (async () => {
+      for (let tent = 0; tent < 3; tent++) {
+        try {
+          const r = await fetch(CONFIG.url + '/rest/v1/rpc/salvar_progresso', {method:'POST', keepalive:!!opts.keep, headers:{apikey:CONFIG.key, Authorization:'Bearer ' + CONFIG.key, 'Content-Type':'application/json'},
+            body:JSON.stringify({p_email:Acesso.email, p_dados:opts.dados || this.snap(), p_substituir:!!opts.substituir})});
+          if (!r.ok) throw new Error('http ' + r.status);
+          const j = await r.json();
+          if (j && j.conflito) { this.apply(j.dados); if (typeof view !== 'undefined' && ['home', 'profile'].includes(view)) render(view); continue; }
+          this.status = 'ok'; this.at = Date.now(); return true;
+        } catch (e) { this.status = 'erro'; return false; }
+      }
+    })();
+    try { return await this.busy; } finally { this.busy = null; if (this.again) { this.again = false; this.push(); } }
+  },
+  label(){ const m = Math.round((Date.now() - this.at) / 60000);
+    return this.status === 'ok' ? `Guardado en la nube ${m < 1 ? 'hace un momento' : 'hace ' + m + ' min'}` : this.status === 'erro' ? 'Sin conexión: queda guardado en el celular y sube a la nube cuando vuelva el internet' : 'Guardando en la nube…'; }
+};
+window.__nuvem = Nuvem;
+if (EMAIL) {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Nuvem.status === 'pend') Nuvem.push({keep:true}); });
+  window.addEventListener('online', () => { if (Nuvem.status === 'erro' || Nuvem.status === 'pend') Nuvem.push(); });
+  const loadComAcesso = Local.load;
+  Local.load = async function(){
+    await loadComAcesso.call(Local);
+    if (Acesso.email && S.access) {
+      const antes = JSON.stringify(S.prog.eps) + S.profile.xp;
+      Nuvem.pull().then(() => { if (JSON.stringify(S.prog.eps) + S.profile.xp !== antes && typeof view !== 'undefined' && ['home', 'profile'].includes(view)) render(view); });
+    }
+  };
+}
+
+/* ---------- som e voz ---------- */
+let actx = null;
+function beep(ok){ if (S.settings.sfx) SFX.play(ok ? 'ok' : 'bad'); }
+let heVoice = null, warnedVoice = false;
+const MALE = ['Avi','Itai','Yossi'];
+const voiceOf = who => who ? (MALE.includes(who) ? 'm' : 'f') : (S.profile.gender_form || 'f');
+const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const player = typeof Audio !== 'undefined' ? new Audio() : null;
+const pickVoice = () => { try { heVoice = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) {} };
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function tts(text, slow, lang){
+  if (!('speechSynthesis' in window)) { if (!warnedVoice) { warnedVoice = true; toast('Este celular no tiene audio. Guíate por la pronunciación escrita.'); } return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang || 'he-IL'; if (heVoice && !lang) u.voice = heVoice; u.rate = slow ? .6 : (lang ? 1 : .9);
+    speechSynthesis.speak(u);
+    if (lang) return;
+    if (!heVoice && !warnedVoice) { warnedVoice = true; setTimeout(() => { pickVoice(); if (!heVoice) toast('Este celular no tiene voz en hebreo instalada. Guíate por la pronunciación escrita.'); }, 900); }
+  } catch (e) {}
+}
+function speak(text, slow, voice){
+  text = fill(text); if (!text) return;
+  if (CONFIG.audio && player) {
+    const v = voice || voiceOf(), url = CONFIG.audio + v + '_' + fnv(v + '|' + text) + '.mp3';
+    let fell = false; const fallback = () => { if (!fell) { fell = true; tts(text, slow, v === 'n' ? 'es-CO' : undefined); } };
+    try {
+      player.pause(); player.onerror = fallback; player.src = url;
+      player.playbackRate = slow ? .7 : 1; if ('preservesPitch' in player) player.preservesPitch = true;
+      const pr = player.play(); if (pr) pr.catch(err => { if (err && err.name !== 'AbortError') fallback(); });
+      return;
+    } catch (e) { fallback(); return; }
+  }
+  tts(text, slow, voice === 'n' ? 'es-CO' : undefined);
+}
+const NARR_BUILD = 'Escucha la frase y mira qué quiere decir cada palabra. Después, te toca armarla a ti.';
+function narrate(text){ if (S.settings.narr === false || !text) return; speak(text, false, 'n'); }
+const gloss = w => (CONTENT.gloss || {})[w] || null;
+
+/* ---------- feedback visual ---------- */
+function toast(msg){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function xpFly(n, el){ const r = (el || app).getBoundingClientRect(); const d = document.createElement('div'); d.className = 'xpfly'; d.textContent = '+' + n + ' XP'; d.style.left = (r.left + r.width/2 - 30) + 'px'; d.style.top = (r.top + 10) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1000); }
+function confetti(){ rain(150); }
+async function award(n, src, el){ if (n > 0) { xpFly(n, el); burstAt(el, 30); if (S.settings.sfx) setTimeout(() => SFX.play(n >= 20 ? 'big' : 'xp'), 120); } await Store.award(n, src); const x = document.querySelector('.xpill'); if (x && x.classList && x.classList.remove) { x.textContent = S.profile.xp + ' XP'; x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); } }
+function checkAch(){
+  const fresh = ACH.filter(a => !S.prog.ach.includes(a.id) && a.ok());
+  fresh.forEach((a, i) => { Store.addAch(a.id); setTimeout(() => toast('Logro: ' + a.t), 300 + i*2700); });
+  return fresh;
+}
+
+/* ---------- peças de interface ---------- */
+function ring(){
+  const goal = S.profile.daily_goal_xp || 50, v = Math.min(1, S.prog.todayXp / goal), c = 2*Math.PI*15;
+  return `<svg class="ring" viewBox="0 0 38 38" aria-label="Meta del día: ${S.prog.todayXp} de ${goal} XP"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="19" cy="19" r="15" fill="none" stroke="${v >= 1 ? 'var(--ok)' : 'var(--orange)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 19 19)"/>${v >= 1 ? '<path d="M13 19l4 4 8-8" stroke="var(--ok)" stroke-width="3" fill="none" stroke-linecap="round"/>' : ''}</svg>`;
+}
+function topbar(){
+  const lv = levelOf(S.profile.xp);
+  return `${CONFIG.demo && !CONFIG.live ? '<div class="demo">Vista previa: el progreso queda guardado solo en este navegador</div>' : ''}
+  <div class="top"><span class="chip" title="Días seguidos">${I.flame}${S.profile.streak_current || 0}</span>
+  <span class="chip">Nivel ${lv}</span><span class="grow"></span><span class="chip xp">${S.profile.xp} XP</span>${ring()}</div>`;
+}
+function nav(on){
+  const items = [['home','Inicio',I.home],['alphabet','Alfabeto',I.alef],['phrases','Frases',I.chat],['profile','Perfil',I.user]];
+  return `<nav class="bottom">${items.map(([v, l, ic]) => `<button data-act="go" data-arg="${v}" class="${on === v ? 'on' : ''}" aria-label="${l}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function stamp(ep, state){
+  const done = state === 'done', locked = state === 'locked' || state === 'paid';
+  const col = done ? 'var(--orange)' : locked ? 'var(--muted)' : 'var(--blue2)';
+  const stars = S.prog.eps[ep.id]?.stars || 0;
+  const rot = ((ep.position * 37) % 17) - 8;
+  return `<svg class="stamp" viewBox="0 0 80 80" style="transform:rotate(${rot}deg)"><circle cx="40" cy="40" r="36" fill="${done ? 'var(--sky)' : 'var(--bg)'}" stroke="${col}" stroke-width="3" ${locked ? 'stroke-dasharray="5 4"' : ''}/><circle cx="40" cy="40" r="29" fill="none" stroke="${col}" stroke-width="1.5"/>
+  ${state === 'paid' || state === 'locked' ? `<g transform="translate(28 26) scale(1)" color="${col}">${I.lock.replace('<svg','<svg width="24" height="24"')}</g>` : `<text x="40" y="47" text-anchor="middle" font-family="Rubik,sans-serif" font-size="22" font-weight="800" fill="${col}">${ep.position}</text>`}
+  ${done ? [0,1,2].map(i => `<path transform="translate(${22 + i*13} 54) scale(.5)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${i < stars ? 'var(--gold)' : 'var(--line)'}"/>`).join('') : ''}</svg>`;
+}
+const hojeISO = () => { const d = new Date(Date.now() - 5 * 3600e3); return d.toISOString().slice(0, 10); };  // día en Bogotá
+const dataBR = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '';
+function epState(i){
+  const ep = CONTENT.episodes[i];
+  if ((S.prog.eps[ep.id]?.stars || 0) > 0) return 'done';
+  if (ep.release && ep.release > hojeISO()) return 'soon';
+  if (!ep.is_free && !S.access) return 'paid';
+  if (i === 0 || (S.prog.eps[CONTENT.episodes[i-1].id]?.stars || 0) > 0) return 'open';
+  return 'locked';
+}
+
+/* ---------- telas ---------- */
+const V = {};
+let view = 'home';
+function render(v, arg){ view = v; window.scrollTo(0, 0); app.innerHTML = V[v](arg); }
+
+V.loading = () => `<main><p class="muted" style="margin-top:40vh;text-align:center">Cargando…</p></main>`;
+V.error = msg => `<main><h1>Algo salió mal</h1><p class="muted">${esc(msg)}</p><button class="btn" data-act="reload">Intentar de nuevo</button></main>`;
+
+/* login */
+let loginEmail = '';
+V.login = step => `<main style="padding-top:48px" class="stack">
+  <h1>Rota Shalom</h1><p class="muted">Hebreo en episodios: un viaje a Israel, una frase a la vez.</p>
+  ${step === 'code' ? `
+  <div class="card stack"><b>Te enviamos un código a ${esc(loginEmail)}</b><p class="small muted">Escribe los 6 números del correo. Si prefieres, toca el enlace del correo en este mismo celular.</p>
+  <input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+  <button class="btn" data-act="verify">Entrar</button><button class="link" data-act="login">Usar otro correo</button></div>` : `
+  <div class="card stack"><label for="email"><b>Tu correo</b></label><p class="small muted">Usa el mismo correo de la compra para desbloquear la temporada completa. El episodio 1 es gratis.</p>
+  <input class="field" id="email" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(loginEmail)}">
+  <button class="btn" data-act="sendotp">Recibir código de acceso</button></div>`}
+</main>`;
+
+/* entrar com o e-mail da compra */
+V.entrar = msg => `<main style="padding-top:28px" class="stack">${mascotSay('¡Shalom! Para desbloquear la temporada, entra con el correo que usaste en la compra.')}
+  <div class="card stack"><label for="em"><b>Correo de la compra</b></label>
+  <input class="field" id="em" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" value="${esc(Acesso.email)}">
+  ${msg ? `<p class="small" style="color:var(--bad);font-weight:800;margin:0">${esc(msg)}</p>` : ''}
+  <button class="btn" data-act="entrar" id="entrarbtn">Entrar</button></div>
+  <button class="btn alt" data-act="convidado">Todavía no he comprado: jugar el episodio 1 gratis</button>
+  <p class="small muted" style="text-align:center">¿Acabas de comprar? El acceso puede tardar 1 o 2 minutos en aparecer.</p></main>`;
+function goStart(){ ob = {step:0, name:S.profile.display_name || undefined, gender:S.profile.onboarded ? S.profile.gender_form : undefined}; render(S.profile.onboarded ? 'home' : 'onboard'); }
+
+/* onboarding */
+let ob = {step:0};
+V.onboard = () => {
+  const s = ob.step, P = S.profile;
+  const dots = `<div class="row" style="justify-content:center;gap:6px;margin:8px 0 18px">${[0,1,2,3,4].map(i => `<i style="width:${i === s ? 22 : 8}px;height:8px;border-radius:9px;background:${i <= s ? 'var(--blue)' : 'var(--line)'}"></i>`).join('')}</div>`;
+  const choice = (key, val, label, sub) => `<button class="opt ${ob[key] === val ? 'right' : ''}" data-act="obset" data-arg="${key}|${val}"><b>${label}</b>${sub ? `<span class="small muted">${sub}</span>` : ''}</button>`;
+  let body = '';
+  if (s === 0) body = `<h1>Antes de embarcar, sube el volumen</h1><p class="muted">Vas a escuchar cada frase en hebreo.</p>
+    <div class="lab-out" style="margin:16px 0"><div class="he">שָׁלוֹם</div><div>shalóm · hola, paz</div></div>
+    <button class="btn alt" data-act="say" data-arg="שָׁלוֹם">${I.speaker} Escuchar otra vez</button>
+    <p class="small muted">Sube el volumen y quítale el silencio al celular.</p><button class="btn" data-act="obnext">Sí lo escucho, continuar</button>`;
+  if (s === 1) body = `<h1>¿Cómo te va a llamar Noa?</h1><p class="muted">Tu nombre aparece en las escenas.</p>
+    <input class="field" id="obname" maxlength="24" placeholder="Tu nombre o apodo" value="${esc(ob.name ?? P.display_name)}"><div style="height:12px"></div><button class="btn" data-act="obname">Continuar</button>`;
+  if (s === 2) body = `<h1>En hebreo, las frases cambian si quien habla es hombre o mujer</h1><p class="muted">¿Qué forma quieres aprender?</p>
+    <div class="opts">${choice('gender','f','Femenina','“aní rotsá” · yo quiero')}${choice('gender','m','Masculina','“aní rotsé” · yo quiero')}</div><div style="height:12px"></div><button class="btn" data-act="obnext" ${ob.gender ? '' : 'disabled'}>Continuar</button>`;
+  if (s === 3) body = `<h1>¿Por qué quieres aprender hebreo?</h1>
+    <div class="opts">${choice('goal','biblia','Para leer palabras de la Biblia en hebreo')}${choice('goal','viagem','Para viajar a Israel')}${choice('goal','familia','Por familia o amigos')}${choice('goal','curiosidade','Por curiosidad')}</div><div style="height:12px"></div><button class="btn" data-act="obnext" ${ob.goal ? '' : 'disabled'}>Continuar</button>`;
+  if (s === 4) body = `<h1>¿Cuál es tu meta diaria?</h1>
+    <div class="opts">${choice('daily','30','Suave · 30 XP','unos 5 minutos')}${choice('daily','50','Firme · 50 XP','unos 10 minutos')}${choice('daily','100','Intensa · 100 XP','unos 15 minutos')}</div><div style="height:12px"></div><button class="btn orange" data-act="obdone" ${ob.daily ? '' : 'disabled'}>Empezar el viaje</button>`;
+  return `<main>${dots}${body}</main>`;
+};
+
+/* início */
+V.home = () => {
+  const eps = CONTENT.episodes;
+  const curIdx = eps.findIndex((e, i) => epState(i) === 'open');
+  const cur = eps[curIdx];
+  const nextPaid = eps.findIndex((e, i) => epState(i) === 'paid');
+  const nextSoon = eps.findIndex((e, i) => epState(i) === 'soon');
+  const seas = [...new Set(eps.map(e => e.season || 1))];
+  const atual = cur ? (cur.season || 1) : nextSoon >= 0 ? (eps[nextSoon].season || 1) : seas[seas.length - 1];
+  const doS = eps.filter(e => (e.season || 1) === atual), feitos = doS.filter(e => (S.prog.eps[e.id]?.stars || 0) > 0).length;
+  const revN = Object.keys(S.prog.review).length, letN = Object.keys(S.prog.letters).length;
+  const hello = S.profile.display_name ? `Shalom, ${esc(S.profile.display_name)}!` : 'Shalom!';
+  const tile = (e, i) => { const st = epState(i), stars = S.prog.eps[e.id]?.stars || 0; return `<button class="stop ${i === curIdx ? 'current' : ''} ${st === 'soon' ? 'soon' : ''}" data-act="stop" data-arg="${i}"><div class="cv">${coverArt(e.cover || COVER[e.id] || 'airport')}<span class="n">Ep ${e.position}</span>${st === 'locked' || st === 'paid' ? `<div class="lockov">${I.lock}</div>` : ''}${st === 'soon' ? `<div class="lockov soonov"><b>Llega el ${dataBR(e.release)}</b></div>` : ''}${st === 'done' ? `<span class="okb">${[0,1,2].map(k => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${k < stars ? '#ffc83a' : '#ffffff88'}" stroke="#0d1433" stroke-width="1"/></svg>`).join('')}</span>` : ''}</div><span class="t">${esc(e.title)}</span><span class="s">${esc(e.place)}</span></button>`; };
+  return `${topbar()}<main>
+  <p class="muted" style="margin:6px 0 10px">${hello} ${S.prog.todayXp >= S.profile.daily_goal_xp ? 'Meta de hoy cumplida.' : `Te faltan ${Math.max(0, S.profile.daily_goal_xp - S.prog.todayXp)} XP para la meta de hoy.`}</p>
+  <section class="season">${mascot('mascot')}<span class="small" style="opacity:.85">Temporada ${atual} · ${feitos} de ${doS.length} sellos</span>
+    <h1>${esc((SEASONS[atual] || {}).nome || 'Temporada ' + atual)}</h1><div class="bar"><i style="width:${feitos / Math.max(1, doS.length) * 100}%"></i></div>
+    ${cur ? `<button class="btn" data-act="play" data-arg="${cur.id}">Jugar episodio ${cur.position}: ${esc(cur.title)}</button>`
+      : nextPaid >= 0 ? `<button class="btn" data-act="go" data-arg="paywall">${I.lock} Desbloquear la temporada</button>`
+      : nextSoon >= 0 ? `<p style="margin-top:12px">¡Vas al día! El episodio ${eps[nextSoon].position}, <b>${esc(eps[nextSoon].title)}</b>, llega el viernes ${dataBR(eps[nextSoon].release)}.</p>`
+      : `<p style="margin-top:12px">¡Temporada completa! Repite episodios para ganar más estrellas.</p>`}
+  </section>
+  ${seas.slice().sort((x, y) => (y === atual) - (x === atual) || x - y).map(sn => `<h2>Temporada ${sn} · ${esc((SEASONS[sn] || {}).nome || '')}</h2>${(SEASONS[sn] || {}).extra ? `<p class="small muted" style="margin:-6px 0 10px">${esc(SEASONS[sn].extra)}</p>` : ''}
+  <div class="route">${eps.map((e, i) => (e.season || 1) === sn ? tile(e, i) : '').join('')}</div>`).join('')}
+  <h2>Prácticas</h2>
+  <div class="mods">
+    <button class="mod" data-act="go" data-arg="alphabet">${I.alef}<b>Alfabeto</b><span>${letN} de ${CONTENT.letters.length} letras</span></button>
+    <button class="mod" data-act="go" data-arg="lab">${I.flask}<b>Laboratorio</b><span>Arma sílabas y escúchalas</span></button>
+    <button class="mod" data-act="go" data-arg="phrases">${I.chat}<b>Frases</b><span>${CONTENT.phrases.length} frases con audio</span></button>
+    <button class="mod" data-act="review">${I.redo}<b>Repaso</b><span>${revN ? revN + ' por repasar' : 'Nada pendiente'}</span></button>
+    <button class="mod" data-act="go" data-arg="achievements">${I.trophy}<b>Logros</b><span>${S.prog.ach.length} de ${ACH.length}</span></button>
+    <button class="mod" data-act="go" data-arg="league">${I.crown}<b>Liga de la semana</b><span>Ranking por XP</span></button>
+  </div></main>${nav('home')}`;
+};
+
+/* paywall */
+V.paywall = () => `${topbar()}<main class="stack">
+  <button class="icon" data-act="go" data-arg="home" aria-label="Volver">${I.back}</button>
+  <h1>Desbloquea la temporada completa</h1>
+  <p class="muted">Ya jugaste el episodio gratis. El viaje sigue con ${CONTENT.episodes.filter(e => !e.is_free && (e.season || 1) === 1).length} episodios más de la temporada 1 y la temporada 2, con episodio nuevo cada viernes.</p>
+  <div class="card stack">${CONTENT.episodes.filter(e => !e.is_free).map(e => `<div class="row"><span class="chip">${e.position}</span><span><b>${esc(e.title)}</b><br><span class="small muted">${esc(e.subtitle)}</span></span></div>`).join('')}</div>
+  ${EMAIL ? `<a class="btn orange" href="${esc((CONFIG.checkoutLinks || {}).unico || '#')}" style="text-decoration:none">Quiero la temporada completa</a>`
+    : CONFIG.checkout ? `<a class="btn orange" href="${esc(CONFIG.checkout)}" target="_blank" rel="noopener" style="text-decoration:none">Quiero la temporada completa</a>` : `<p class="small muted">Configura el enlace del checkout en CONFIG.checkout.</p>`}
+  <p class="small muted">¿Ya compraste? Entra con el mismo correo de la compra y toca abajo.</p>
+  <button class="btn alt" data-act="checkaccess">Ya compré, verificar acceso</button>
+</main>${nav('home')}`;
+
+/* jogador */
+let P = null;
+async function startEpisode(id){
+  render('loading');
+  let ep;
+  try { ep = await Store.getEpisode(id); } catch (e) { if (/locked/.test(e.message)) return render('paywall'); return render('error', 'No se pudo abrir el episodio. Revisa tu internet.'); }
+  if (!ep) return render('home');
+  P = {ep, i:0, mistakes:0, correct:0, combo:0, maxCombo:0, xp:0, answered:false, result:null, build:[], buildBank:[], mSel:null, mDone:[], mOrder:null};
+  renderStep();
+}
+const isEx = t => ['choice','choice_he','listen','reply','build','match'].includes(t);
+function renderStep(){
+  const st = P.ep.steps[P.i];
+  P.answered = false; P.result = null; P.build = []; P.mSel = null; P.mDone = []; P.mOrder = null; P.bmodel = st.type === 'build'; P.hint = -1;
+  if (st.type === 'build') { P.buildBank = shuffle([...g(st.answer), ...(st.extra || [])].map((w, k) => ({w, k}))); }
+  if (st.type === 'match') { P.mOrder = {he:shuffle(st.pairs.map((p, k) => k)), pt:shuffle(st.pairs.map((p, k) => k))}; }
+  app.innerHTML = V.player();
+  if (st.type === 'scene' || st.type === 'tip') narrate(g(st.text));
+  else if (st.type === 'build') { const frase = g(st.answer).join(' '); narrate(st.explain || NARR_BUILD); if (S.settings.narr === false) speak(frase); }
+  else if (st.type === 'line') speak(g(st.he), false, voiceOf(st.who));
+  else if (st.type === 'listen' || (st.type === 'choice' && st.he)) speak(g(st.he));
+}
+V.player = () => {
+  const st = P.ep.steps[P.i], n = P.ep.steps.length;
+  return `<div class="player"><div class="ptop"><button class="icon" data-act="quit" aria-label="Salir">${I.close}</button>
+  <div class="barw"><div class="bar"><i style="width:${Math.max(4, (P.i)/n*100)}%"></i></div><div class="combo ${P.combo >= 2 ? 'on' : ''}">${FIRE}COMBO <b>${P.combo}X</b></div></div><span class="xpill">${S.profile.xp} XP</span></div>
+  <div class="pbody">${stepBody(st)}</div><div class="pfoot ${P.result || ''}" id="foot">${stepFoot(st)}</div></div>`;
+};
+const FIRE = '<svg viewBox="0 0 24 24"><path fill="#ff7a1a" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 10.5 11C10.5 7 12 2 12 2z"/><path fill="#ffc83a" d="M12 13s2 1.5 2 3.5a2 2 0 0 1-4 0c0-1.2 2-3.5 2-3.5z"/></svg>';
+const mascotSay = html => `<div class="mascot-row">${mascot('')}<div class="bub">${html}</div></div>`;
+function audioBtns(he, v){ v = v || voiceOf(); return `<div class="audio"><button class="icon" data-act="say" data-voice="${v}" data-arg="${esc(g(he))}" aria-label="Escuchar">${I.speaker}</button><button class="icon" data-act="sayslow" data-voice="${v}" data-arg="${esc(g(he))}" aria-label="Escuchar despacio">Despacio</button></div>`; }
+const narrBtn = txt => `<div class="audio"><button class="btn alt narrb" data-act="narr" data-arg="${esc(g(txt))}">${I.speaker} Escuchar la narración</button></div>`;
+const tileIn = w => { const gl = gloss(w); return `<span class="tw">${esc(w)}</span>${gl ? `<span class="ttr">${T(gl[0])}</span><span class="tpt">${T(gl[1])}</span>` : ''}`; };
+function stepBody(st){
+  const t = st.type;
+  if (t === 'scene') return `<div class="scene"><div class="cv">${coverArt((CONTENT.episodes.find(e => e.id === P.ep.id) || {}).cover || COVER[P.ep.id] || 'airport')}</div><div class="txt"><span class="place">${esc(P.ep.place)}</span><br>${T(st.text)}</div></div>${narrBtn(st.text)}`;
+  if (t === 'tip') return `${mascotSay('Detrás de cámaras')}<div class="tip"><b>${T(st.title)}</b><p>${T(st.text)}</p></div>${narrBtn(st.text)}`;
+  if (t === 'line') return `<div class="who"><div class="avatar">${avatar(st.who)}</div>
+    <div class="bubble"><div class="small muted">${esc(st.who)}</div><div class="he">${T(st.he)}</div><div class="tr">${T(st.tr)}</div><div class="pt">${T(st.pt)}</div></div></div>${audioBtns(st.he, voiceOf(st.who))}`;
+  const prompt = mascotSay(T(st.prompt || 'Elige'));
+  const opt = (inner, k) => `<button class="opt ${P.answered ? (k === st.answer ? 'right' : (P.pick === k ? 'wrong' : 'dim')) : ''}" data-act="pick" data-arg="${k}" ${P.answered ? 'disabled' : ''}>${inner}</button>`;
+  if (t === 'choice') return `${prompt}<div class="big he">${T(st.he)}</div><div class="tr" style="text-align:center">${T(st.tr)}</div>${audioBtns(st.he)}<div class="opts">${st.options.map((o, k) => opt(T(o), k)).join('')}</div>`;
+  if (t === 'choice_he') return `${prompt}<div class="card" style="text-align:center;font-size:20px;font-weight:700">“${T(st.pt)}”</div><div class="opts">${st.options.map((o, k) => opt(`<span class="he">${T(o.he)}</span><span class="tr">${T(o.tr)}</span>`, k)).join('')}</div>`;
+  if (t === 'listen') return `${prompt}<div class="audio" style="margin:10px 0"><button class="btn" style="width:auto;padding:0 28px" data-act="say" data-arg="${esc(g(st.he))}">${I.speaker} Escuchar</button><button class="btn alt" style="width:auto;padding:0 18px" data-act="sayslow" data-arg="${esc(g(st.he))}">Despacio</button></div>
+    ${P.answered ? `<div class="big he" style="font-size:34px">${T(st.he)}</div><div class="tr" style="text-align:center">${T(st.tr)}</div>` : ''}<div class="opts">${st.options.map((o, k) => opt(T(o), k)).join('')}</div>`;
+  if (t === 'reply') return `${prompt}<div class="opts">${st.options.map((o, k) => opt(`<span class="he">${T(o.he)}</span><span class="tr">${T(o.tr)}</span>${P.answered ? `<span class="small">${T(o.pt)}</span>` : ''}`, k)).join('')}</div>`;
+  if (t === 'build' && P.bmodel) {
+    const words = g(st.answer), frase = words.join(' ');
+    return `${mascotSay('Aprende la frase')}<div class="card" style="font-weight:700;text-align:center">“${T(st.pt)}”</div>
+      <div class="model he">${words.map(w => `<button class="mword" data-act="say" data-arg="${esc(w)}">${tileIn(w)}</button>`).join('')}${st.suffix ? `<span class="mword name"><span class="tw">${T(st.suffix)}</span><span class="tpt">tu nombre</span></span>` : ''}</div>
+      <div class="rtl small muted">${I.back} se lee de derecha a izquierda</div>
+      <div class="audio" style="margin:8px 0"><button class="btn" style="width:auto;padding:0 22px" data-act="say" data-arg="${esc(frase)}">${I.speaker} Escuchar la frase</button><button class="btn alt" style="width:auto;padding:0 16px" data-act="sayslow" data-arg="${esc(frase)}">Despacio</button></div>
+      <div class="tip"><p>${esc(st.explain || 'Toca cada palabra para escucharla. Fíjate en el orden: en hebreo no siempre es igual que en español.')}</p></div>`;
+  }
+  if (t === 'build') {
+    const used = new Set(P.build.map(b => b.k));
+    return `${prompt}<div class="card" style="font-weight:700">“${T(st.pt)}”</div>
+      <div class="zone he">${P.build.map(b => `<button class="tile" data-act="unbuild" data-arg="${b.k}" ${P.answered ? 'disabled' : ''}>${tileIn(b.w)}</button>`).join('')}${st.suffix && P.build.length ? `<span class="suffix">${T(st.suffix)}</span>` : ''}</div>
+      ${P.answered ? `<div class="tr" style="text-align:center">${T(st.tr)}</div>` : ''}
+      <div class="bank he">${P.buildBank.map(b => `<button class="tile ${used.has(b.k) ? 'used' : ''} ${P.hint === b.k ? 'hint' : ''}" data-act="build" data-arg="${b.k}" ${P.answered ? 'disabled' : ''}>${tileIn(b.w)}</button>`).join('')}</div>
+      ${P.answered ? '' : `<div class="audio" style="margin-top:6px"><button class="btn alt" style="width:auto;padding:0 16px" data-act="say" data-arg="${esc(g(st.answer).join(' '))}">${I.speaker} Escuchar la frase</button><button class="btn alt" style="width:auto;padding:0 16px" data-act="buildhint">💡 Pista</button></div>`}`;
+  }
+  if (t === 'match') {
+    const cell = (k, side) => { const p = st.pairs[k], done = P.mDone.includes(k), sel = P.mSel && P.mSel.side === side && P.mSel.k === k;
+      return `<button class="mbtn ${done ? 'done' : ''} ${sel ? 'sel' : ''}" data-act="match" data-arg="${side}|${k}">${side === 'he' ? `<span class="he">${T(p.he)}</span><span class="tr small">${T(p.tr)}</span>` : T(p.pt)}</button>`; };
+    return `${prompt}<div class="match"><div class="col">${P.mOrder.he.map(k => cell(k, 'he')).join('')}</div><div class="col">${P.mOrder.pt.map(k => cell(k, 'pt')).join('')}</div></div>`;
+  }
+  return '';
+}
+function stepFoot(st){
+  const t = st.type;
+  if (!isEx(t)) return `<button class="btn" data-act="next">Continuar</button>`;
+  if (t === 'build' && P.bmodel) return `<button class="btn" data-act="buildgo">Ahora ármala tú</button>`;
+  if (t === 'build' && !P.answered) return `<div class="row"><button class="btn alt" style="width:40%" data-act="clearbuild">Borrar</button><button class="btn" data-act="checkbuild" ${P.build.length ? '' : 'disabled'}>Comprobar</button></div>`;
+  if (!P.answered) return `<p class="small muted" style="text-align:center;margin:12px 0">${t === 'match' ? 'Toca un ítem de cada lado' : 'Elige una respuesta'}</p>`;
+  const good = P.result === 'good', it = reviewItemsOf(st)[0];
+  const ans = it ? `<div class="fbans"><span class="he">${esc(it.he)}</span> <span class="tr">${esc(it.tr)}</span><br>${esc(it.pt)}</div>` : '<div class="fbans"></div>';
+  return `<div class="fb ${P.result}">${good ? I.check : I.close}${good ? ['¡Muy bien!','¡Eso!','¡Bien hecho!','¡Perfecto!','¡Qué chévere!','¡Yófi!'][P.i % 6] : '¡Casi! La respuesta es:'}</div>${ans}<button class="btn ${good ? 'ok' : 'badb'}" data-act="next">Continuar</button>`;
+}
+function reviewItemsOf(st){
+  const t = st.type;
+  if (t === 'choice' || t === 'listen') return [{he:g(st.he), tr:g(st.tr), pt:g(st.options[st.answer])}];
+  if (t === 'choice_he' || t === 'reply') { const o = st.options[st.answer]; return [{he:g(o.he), tr:g(o.tr), pt:g(st.pt ?? o.pt)}]; }
+  if (t === 'build') return [{he:g(st.answer).join(' '), tr:fill(g(st.tr)), pt:fill(g(st.pt))}];
+  return [];
+}
+function answer(ok, items){
+  P.answered = true; P.result = ok ? 'good' : 'bad'; beep(ok);
+  if (ok) { P.correct++; P.combo++; P.maxCombo = Math.max(P.maxCombo, P.combo); const x = 10 + (P.combo >= 3 ? 5 : 0); P.xp += x; award(x, 'ep:' + P.ep.id, document.getElementById('foot')); }
+  else { P.mistakes++; P.combo = 0; (items || []).forEach(it => Store.addReview('r:' + it.he, it)); }
+  app.innerHTML = V.player();
+}
+async function finishEpisode(){
+  const ep = P.ep, prev = S.prog.eps[ep.id] || {stars:0, best:0, attempts:0};
+  const stars = P.mistakes === 0 ? 3 : P.mistakes <= 2 ? 2 : 1;
+  const bonus = 20 + (stars === 3 ? 15 : 0);
+  P.xp += bonus; await award(bonus, 'fim:' + ep.id);
+  const total = P.correct + P.mistakes, acc = total ? Math.round(P.correct / total * 100) : 100;
+  await Store.saveEpisode(ep.id, {stars:Math.max(prev.stars, stars), best:Math.max(prev.best, acc), attempts:(prev.attempts || 0) + 1});
+  const fresh = checkAch();
+  P.end = {stars, acc, fresh, improved:stars > prev.stars};
+  render('end'); if (stars >= 2) confetti(); beep(true);
+}
+V.end = () => {
+  const e = P.end, ep = P.ep, idx = CONTENT.episodes.findIndex(x => x.id === ep.id), next = CONTENT.episodes[idx + 1];
+  return `<main class="end">${mascot('mascot')}<h1>${esc(S.profile.display_name || 'Tú')}, ¡qué escena!</h1><p class="muted">Terminaste el episodio ${ep.position}: ${esc(ep.title)}</p>
+  <div class="stars">${[0,1,2].map(i => `<span style="color:${i < e.stars ? 'var(--gold)' : '#3a4a8a'}">${I.star}</span>`).join('')}</div>
+  <p style="color:var(--gold);font-weight:800;margin:0">Mejor combo: ${P.maxCombo}X</p>
+  <div class="stats3"><div><b>+${P.xp}</b><span class="small muted">XP</span></div><div><b>${e.acc}%</b><span class="small muted">aciertos</span></div><div><b>${S.profile.streak_current}</b><span class="small muted">días seguidos</span></div></div>
+  ${e.fresh.length ? `<div class="card"><b>Nuevo logro</b><p>${e.fresh.map(a => esc(a.t)).join(' · ')}</p></div>` : ''}
+  ${P.mistakes ? `<p class="small muted">${P.mistakes} ${P.mistakes === 1 ? 'ítem pasó' : 'ítems pasaron'} al Repaso.</p>` : ''}
+  ${next ? `<button class="btn orange" data-act="stop" data-arg="${idx + 1}">Siguiente: ${esc(next.title)}</button>` : ''}
+  <button class="btn alt" data-act="go" data-arg="home">Volver al recorrido</button>
+  <button class="link" data-act="play" data-arg="${ep.id}">Jugar otra vez</button></main>`;
+};
+
+/* alfabeto */
+V.alphabet = () => `${topbar()}<main><h1>Alfabeto</h1><p class="muted">22 letras, que se leen de derecha a izquierda. Toca una letra para conocerla.</p>
+  <button class="btn orange" style="margin:12px 0" data-act="lquiz">Practicar letras</button>
+  <div class="letters" dir="rtl">${CONTENT.letters.map(l => { const s = S.prog.letters[l.id]; return `<button class="lt ${s !== undefined ? 'seen' : ''}" data-act="letter" data-arg="${l.id}"><span class="he">${esc(l.he)}</span><span>${esc(l.name)}</span>${s !== undefined ? `<span class="dots">${[0,1,2,3,4].map(i => `<i class="${i < s ? 'on' : ''}"></i>`).join('')}</span>` : ''}</button>`; }).join('')}</div>
+</main>${nav('alphabet')}`;
+function letterSheet(l){
+  return `<div class="modal" data-act="closemodal"><div class="sheet" data-stop="1"><div class="row"><span class="grow"></span><button class="icon" data-act="closemodal" aria-label="Cerrar">${I.close}</button></div>
+  <div class="hero-letter he">${esc(l.he)}${l.final ? ` <span style="font-size:56px;opacity:.6">${esc(l.final)}</span>` : ''}</div>
+  <h1 style="text-align:center">${esc(l.name)}</h1><p style="text-align:center"><b>Sonido:</b> ${esc(l.sound)}</p>
+  <div class="tip"><b>Truco para recordar</b><p>${esc(l.tip)}</p></div>
+  ${l.final ? `<p class="small muted">Al final de la palabra, esta letra cambia de forma: ${esc(l.final)}</p>` : ''}
+  <div class="card row"><div class="grow"><div class="he" style="font-size:34px;font-weight:700">${esc(l.ex.he)}</div><div class="tr">${esc(l.ex.tr)}</div><div>${esc(l.ex.pt)}</div></div>
+  <button class="icon" data-act="say" data-arg="${esc(l.ex.he)}" aria-label="Escuchar">${I.speaker}</button></div></div></div>`;
+}
+let LQ = null;
+function startLetterQuiz(){
+  const pool = shuffle(CONTENT.letters).sort((a, b) => (S.prog.letters[a.id] ?? -1) - (S.prog.letters[b.id] ?? -1)).slice(0, 8);
+  LQ = {qs:pool.map(l => ({l, opts:shuffle([l, ...shuffle(CONTENT.letters.filter(x => x.id !== l.id)).slice(0, 3)])})), i:0, ok:0, picked:null};
+  render('lquiz');
+}
+V.lquiz = () => {
+  if (LQ.i >= LQ.qs.length) return `<main class="end"><h1>Práctica terminada</h1><div class="stats3"><div><b>${LQ.ok}/${LQ.qs.length}</b><span class="small muted">aciertos</span></div><div><b>+${LQ.ok*5}</b><span class="small muted">XP</span></div><div><b>${Object.keys(S.prog.letters).length}</b><span class="small muted">letras</span></div></div><button class="btn" data-act="lquiz">Practicar otra vez</button><button class="btn alt" data-act="go" data-arg="alphabet">Volver al alfabeto</button></main>`;
+  const q = LQ.qs[LQ.i], ans = LQ.picked !== null;
+  return `<div class="player"><div class="ptop"><button class="icon" data-act="go" data-arg="alphabet" aria-label="Salir">${I.close}</button><div class="bar"><i style="width:${LQ.i/LQ.qs.length*100}%"></i></div></div>
+  <div class="pbody"><h2>¿Qué letra es esta?</h2><div class="hero-letter he">${esc(q.l.he)}</div>
+  <div class="opts">${q.opts.map((o, k) => `<button class="opt ${ans ? (o.id === q.l.id ? 'right' : (LQ.picked === k ? 'wrong' : 'dim')) : ''}" data-act="lpick" data-arg="${k}" ${ans ? 'disabled' : ''}><b>${esc(o.name)}</b><span class="small muted">sonido: ${esc(o.sound)}</span></button>`).join('')}</div></div>
+  <div class="pfoot">${ans ? `<button class="btn" data-act="lnext">Continuar</button>` : '<p class="small muted" style="text-align:center">Elige el nombre</p>'}</div></div>`;
+};
+
+/* laboratório */
+let LAB = {c:0, v:0, ch:0, won:false};
+V.lab = () => {
+  const L = CONTENT.lab, c = L.consonants[LAB.c], v = L.vowels[LAB.v], ch = L.challenges[LAB.ch % L.challenges.length];
+  const syl = c.he + v.mark, tr = c.tr + v.tr;
+  return `${topbar()}<main class="stack"><h1>Laboratorio de sílabas</h1>
+  <div class="card"><b>Reto:</b> arma la sílaba <b>${esc(L.consonants.find(x => x.he === ch.c).tr + ch.v)}</b> <span class="muted">(${esc(ch.hint)})</span></div>
+  <div class="lab-out"><div class="he">${esc(syl)}</div><div style="font-size:22px;font-weight:700">${esc(tr)}</div>
+    <div class="audio" style="margin-top:8px"><button class="icon" style="background:rgba(255,255,255,.2);color:#fff" data-act="say" data-arg="${esc(syl)}" aria-label="Escuchar">${I.speaker}</button></div></div>
+  <b>Consonante</b><div class="pick he">${L.consonants.map((x, k) => `<button class="pk ${k === LAB.c ? 'on' : ''}" data-act="labc" data-arg="${k}">${esc(x.he)}<small>${esc(x.tr)}</small></button>`).join('')}</div>
+  <b>Vocal (signo abajo o arriba)</b><div class="pick">${L.vowels.map((x, k) => `<button class="pk ${k === LAB.v ? 'on' : ''}" data-act="labv" data-arg="${k}"><span class="he">${esc('א' + x.mark)}</span><small>${esc(x.tr)}</small></button>`).join('')}</div>
+  <p class="small muted">${esc(v.name)}. En el hebreo de hoy, las vocales casi no aparecen escritas; aquí te ayudan a leer.</p>
+  <p class="small muted">Sílabas armadas: ${S.profile.stats?.lab || 0}</p></main>${nav('')}`;
+};
+async function labCheck(){
+  const L = CONTENT.lab, c = L.consonants[LAB.c], v = L.vowels[LAB.v], ch = L.challenges[LAB.ch % L.challenges.length];
+  speak(c.he + v.mark);
+  if (c.he === ch.c && v.tr === ch.v) {
+    beep(true); const stats = {...(S.profile.stats || {}), lab:(S.profile.stats?.lab || 0) + 1};
+    await Store.saveProfile({stats}); award(5, 'lab'); toast('¡Eso! ' + c.tr + v.tr); LAB.ch++; checkAch();
+    setTimeout(() => { if (view === 'lab') render('lab'); }, 700);
+  }
+}
+
+/* frases */
+let phCat = 'Todas';
+V.phrases = () => {
+  const cats = ['Todas', 'Favoritas', ...new Set(CONTENT.phrases.map(p => p.cat))];
+  const list = CONTENT.phrases.filter(p => phCat === 'Todas' || (phCat === 'Favoritas' ? S.prog.favs.includes(p.id) : p.cat === phCat));
+  return `${topbar()}<main><h1>Frases</h1><p class="muted">Toca para escuchar. Marca con la estrella las que quieras guardar.</p>
+  <div class="tabs">${cats.map(c => `<button class="${c === phCat ? 'on' : ''}" data-act="phcat" data-arg="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div>${list.length ? list.map(p => { const fav = S.prog.favs.includes(p.id); return `<div class="ph"><button class="icon" data-act="say" data-arg="${esc(g(p.he))}" aria-label="Escuchar">${I.speaker}</button>
+  <div class="body"><span class="he">${T(p.he)}</span><span class="tr">${T(p.tr)}</span><span>${T(p.pt)}</span></div>
+  <button class="star" data-act="fav" data-arg="${p.id}" aria-label="Marcar como favorita" style="color:${fav ? 'var(--gold)' : 'var(--line)'}">${I.star}</button></div>`; }).join('') : '<p class="muted" style="margin-top:20px">Todavía no hay frases aquí. Toca la estrella de una frase para guardarla.</p>'}</div>
+</main>${nav('phrases')}`;
+};
+
+/* revisão */
+let RV = null;
+function startReview(){
+  const items = Object.entries(S.prog.review);
+  if (!items.length) { toast('Nada por repasar. Tus errores aparecen aquí.'); return; }
+  const ptPool = [...new Set([...CONTENT.phrases.map(p => g(p.pt)), ...items.map(([, v]) => v.pt)])];
+  RV = {qs:shuffle(items).slice(0, 8).map(([k, it]) => ({k, it, opts:shuffle([it.pt, ...shuffle(ptPool.filter(x => x !== it.pt)).slice(0, 3)])})), i:0, ok:0, picked:null};
+  render('review');
+}
+V.review = () => {
+  if (RV.i >= RV.qs.length) return `<main class="end"><h1>Repaso hecho</h1><div class="stats3"><div><b>${RV.ok}/${RV.qs.length}</b><span class="small muted">aciertos</span></div><div><b>+${RV.ok*5}</b><span class="small muted">XP</span></div><div><b>${Object.keys(S.prog.review).length}</b><span class="small muted">pendientes</span></div></div><button class="btn alt" data-act="go" data-arg="home">Volver al inicio</button></main>`;
+  const q = RV.qs[RV.i], ans = RV.picked !== null;
+  return `<div class="player"><div class="ptop"><button class="icon" data-act="go" data-arg="home" aria-label="Salir">${I.close}</button><div class="bar"><i style="width:${RV.i/RV.qs.length*100}%"></i></div></div>
+  <div class="pbody"><h2>¿Qué significa?</h2><div class="big he">${esc(q.it.he)}</div><div class="tr" style="text-align:center">${esc(q.it.tr)}</div>${audioBtns(q.it.he)}
+  <div class="opts">${q.opts.map((o, k) => `<button class="opt ${ans ? (o === q.it.pt ? 'right' : (RV.picked === k ? 'wrong' : 'dim')) : ''}" data-act="rpick" data-arg="${k}" ${ans ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div></div>
+  <div class="pfoot">${ans ? `<button class="btn" data-act="rnext">Continuar</button>` : '<p class="small muted" style="text-align:center">Elige una respuesta</p>'}</div></div>`;
+};
+
+/* conquistas, liga, perfil */
+V.achievements = () => `${topbar()}<main><h1>Logros</h1><p class="muted">${S.prog.ach.length} de ${ACH.length} desbloqueados</p>
+  <div class="ach">${ACH.map(a => { const on = S.prog.ach.includes(a.id); return `<div class="ac ${on ? '' : 'off'}"><span style="color:${on ? 'var(--gold)' : 'var(--muted)'}">${I.trophy}</span><b>${esc(a.t)}</b><span class="small muted">${esc(a.d)}</span></div>`; }).join('')}</div></main>${nav('')}`;
+let LG = null;
+V.league = () => `${topbar()}<main><h1>Liga de la semana</h1><p class="muted">Quién ha juntado más XP desde el lunes.</p>
+  ${LG === null ? '<p class="muted">Cargando…</p>' : LG.length ? LG.map((r, i) => `<div class="lg ${r.is_me ? 'me' : ''}"><span class="n">${i + 1}</span><b class="grow">${esc(r.display_name)}${r.is_me ? ' (tú)' : ''}</b><span class="chip">${r.xp} XP</span></div>`).join('') : '<p class="muted">Nadie ha sumado puntos esta semana. ¡Sé el primero!</p>'}
+  ${CONFIG.demo ? `<p class="small muted">${CONFIG.live ? 'Pronto aparecerán aquí los demás estudiantes.' : 'En la vista previa solo apareces tú. En la versión en línea aparecen los demás estudiantes.'}</p>` : ''}</main>${nav('')}`;
+V.profile = () => {
+  const p = S.profile, lv = levelOf(p.xp), a = levelStart(lv), b = levelStart(lv + 1);
+  return `${topbar()}<main class="stack"><h1>${esc(p.display_name || 'Viajero')}</h1>
+  <div class="card stack"><b>Nivel ${lv} · ${titleOf(lv)}</b><div class="bar"><i style="width:${(p.xp - a)/(b - a)*100}%"></i></div><span class="small muted">${b - p.xp} XP para el nivel ${lv + 1}</span></div>
+  <div class="stats3"><div><b>${p.xp}</b><span class="small muted">XP total</span></div><div><b>${p.streak_best}</b><span class="small muted">mejor racha</span></div><div><b>${doneCount()}</b><span class="small muted">episodios</span></div></div>
+  ${EMAIL ? `<div class="card stack"><b>Tu acceso</b><span class="small muted">${Acesso.email ? esc(Acesso.email) + (S.access ? ' · activo' : ' · sin acceso activo') : 'Estás jugando el episodio gratis.'}</span>${Acesso.email && S.access ? `<span class="small nuvem ${Nuvem.status}" id="nuvemst">${I.cloud} ${esc(Nuvem.label())}</span><span class="small muted">¿Cambiaste de celular? Entra con este mismo correo y tu progreso vuelve.</span>` : `<span class="small muted">Entra con el correo de la compra para guardar tu progreso en la nube.</span>`}<button class="btn alt" data-act="trocaremail">${Acesso.email ? 'Cambiar correo' : 'Ya compré: entrar con mi correo'}</button></div>` : ''}
+  <h2>Preferencias</h2>
+  <div class="card stack"><b>Forma de las frases</b><div class="row"><button class="btn ${p.gender_form === 'f' ? '' : 'alt'}" data-act="setg" data-arg="f">Femenina</button><button class="btn ${p.gender_form === 'm' ? '' : 'alt'}" data-act="setg" data-arg="m">Masculina</button></div></div>
+  <div class="card stack"><b>Meta diaria</b><div class="row">${[30,50,100].map(x => `<button class="btn ${p.daily_goal_xp === x ? '' : 'alt'}" data-act="setgoal" data-arg="${x}">${x} XP</button>`).join('')}</div></div>
+  <div class="card row"><span class="grow"><b>Narración en español</b><br><span class="small muted">Una voz lee las escenas y explicaciones</span></span><button class="btn ${S.settings.narr !== false ? '' : 'alt'}" style="width:auto;padding:0 18px" data-act="narrset">${S.settings.narr !== false ? 'Activada' : 'Desactivada'}</button></div>
+  <div class="card row"><b class="grow">Efectos de sonido</b><button class="btn ${S.settings.sfx ? '' : 'alt'}" style="width:auto;padding:0 18px" data-act="sfx">${S.settings.sfx ? 'Activados' : 'Desactivados'}</button></div>
+  ${CONFIG.demo ? `<button class="btn alt" data-act="reset">${CONFIG.live ? 'Borrar mi progreso' : 'Borrar progreso de la vista previa'}</button>` : `<button class="btn alt" data-act="logout">Cerrar sesión</button>`}
+  </main>${nav('profile')}`;
+};
+
+/* ---------- ações ---------- */
+const ACT = {
+  go: v => { if (v === 'league') { LG = null; render('league'); Store.league().then(r => { LG = r || []; if (view === 'league') render('league'); }).catch(() => { LG = []; if (view === 'league') render('league'); }); return; } render(v); },
+  reload: () => location.reload(),
+  say: (t, b) => speak(t, false, b?.dataset?.voice), sayslow: (t, b) => speak(t, true, b?.dataset?.voice),
+  sendotp: async (a, b) => { const em = document.getElementById('email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Escribe un correo válido'); b.disabled = true; try { await Supa.sendOtp(em); loginEmail = em; render('login', 'code'); } catch (e) { toast('No se pudo enviar: ' + e.message); b.disabled = false; } },
+  verify: async (a, b) => { const c = document.getElementById('code').value.trim(); if (c.length < 6) return toast('Escribe el código del correo'); b.disabled = true; try { await Supa.verify(loginEmail, c); boot(); } catch (e) { toast(e.message); b.disabled = false; } },
+  login: () => render('login'),
+  obnext: () => { if (ob.step === 0) speak('שָׁלוֹם'); ob.step++; render('onboard'); },
+  obname: () => { const n = document.getElementById('obname').value.trim(); if (!n) return toast('Escribe un nombre o apodo'); ob.name = n; ob.step++; render('onboard'); },
+  obset: a => { const [k, v] = a.split('|'); ob[k] = v; render('onboard'); },
+  obdone: async () => { await Store.saveProfile({display_name:ob.name, gender_form:ob.gender, goal:ob.goal, daily_goal_xp:+ob.daily, onboarded:true}); render('home'); setTimeout(() => toast('¡Buen viaje! Empieza por el episodio 1.'), 300); },
+  stop: async i => { i = +i; const st = epState(i), ep = CONTENT.episodes[i]; if (st === 'paid') return render('paywall'); if (st === 'locked') return toast('Termina el episodio anterior para desbloquear este.'); if (st === 'soon') return toast(`Este episodio llega el viernes ${dataBR(ep.release)}.`); startEpisode(ep.id); },
+  play: id => startEpisode(id),
+  quit: () => { if (P && P.i > 0 && !document.getElementById('quitbox')) { const f = document.getElementById('foot'); f.innerHTML = `<div id="quitbox"><p class="fb">¿Salir ahora? Pierdes el progreso de este episodio.</p><div class="row"><button class="btn alt" data-act="stay">Seguir jugando</button><button class="btn" style="background:var(--bad);box-shadow:0 4px 0 #8a1027" data-act="go" data-arg="home">Salir</button></div></div>`; return; } render('home'); },
+  stay: () => { app.innerHTML = V.player(); },
+  next: () => { if (P.i < P.ep.steps.length - 1) { P.i++; renderStep(); } else finishEpisode(); },
+  pick: k => { if (P.answered) return; const st = P.ep.steps[P.i]; P.pick = +k; const ok = +k === st.answer; if (st.type === 'reply' || st.type === 'choice_he') speak(g(st.options[st.answer].he)); answer(ok, ok ? [] : reviewItemsOf(st)); },
+  narr: txt => speak(txt, false, 'n'),
+  buildgo: () => { P.bmodel = false; player && player.pause && player.pause(); app.innerHTML = V.player(); },
+  buildhint: () => { if (P.answered) return; const want = g(P.ep.steps[P.i].answer); let n = 0; while (n < P.build.length && P.build[n].w === want[n]) n++;
+    if (n < P.build.length) { P.build = P.build.slice(0, n); toast('Quité las palabras que estaban en desorden. Sigue desde aquí.'); }
+    const nx = P.buildBank.find(b => b.w === want[n] && !P.build.some(x => x.k === b.k)); P.hint = nx ? nx.k : -1; if (nx) speak(nx.w); app.innerHTML = V.player(); },
+  build: k => { if (P.answered) return; const b = P.buildBank.find(x => x.k === +k); if (b && !P.build.some(x => x.k === b.k)) { P.build.push(b); P.hint = -1; speak(b.w); app.innerHTML = V.player(); } },
+  unbuild: k => { if (P.answered) return; P.build = P.build.filter(x => x.k !== +k); app.innerHTML = V.player(); },
+  clearbuild: () => { P.build = []; app.innerHTML = V.player(); },
+  checkbuild: () => { const st = P.ep.steps[P.i], want = g(st.answer); const ok = P.build.length === want.length && P.build.every((b, i) => b.w === want[i]); if (!ok) P.build = want.map((w, i) => ({w, k:-1 - i})); speak(want.join(' ')); answer(ok, ok ? [] : reviewItemsOf(st)); },
+  match: a => {
+    const st = P.ep.steps[P.i], [side, ks] = a.split('|'), k = +ks;
+    if (P.mDone.includes(k)) return;
+    if (side === 'he') speak(g(st.pairs[k].he));
+    if (!P.mSel || P.mSel.side === side) { P.mSel = {side, k}; app.innerHTML = V.player(); return; }
+    if (P.mSel.k === k) { P.mDone.push(k); P.mSel = null; beep(true); P.correct++; P.combo++; const x = 5; P.xp += x; award(x, 'match'); }
+    else { const it = st.pairs[side === 'he' ? k : P.mSel.k]; P.mistakes++; P.combo = 0; beep(false); Store.addReview('r:' + g(it.he), {he:g(it.he), tr:g(it.tr), pt:g(it.pt)}); P.mSel = null; app.innerHTML = V.player(); document.querySelectorAll(`[data-arg="${side}|${k}"]`).forEach(e => e.classList.add('wrong')); return; }
+    if (P.mDone.length === st.pairs.length) { P.answered = true; P.result = 'good'; }
+    app.innerHTML = V.player();
+  },
+  letter: async id => {
+    const l = CONTENT.letters.find(x => x.id === id);
+    document.body.insertAdjacentHTML('beforeend', letterSheet(l)); speak(l.ex.he);
+    if (S.prog.letters[id] === undefined) { await Store.saveLetter(id, 0); award(2, 'letra'); checkAch(); }
+  },
+  closemodal: (a, b, e) => { if (e.target.closest('[data-stop]') && !e.target.closest('[data-act="closemodal"].icon')) return; document.querySelectorAll('.modal').forEach(m => m.remove()); if (view === 'alphabet') render('alphabet'); },
+  lquiz: () => startLetterQuiz(),
+  lpick: async k => { const q = LQ.qs[LQ.i]; LQ.picked = +k; const ok = q.opts[+k].id === q.l.id; beep(ok); const s = S.prog.letters[q.l.id] ?? 0; await Store.saveLetter(q.l.id, Math.max(0, Math.min(5, s + (ok ? 1 : -1)))); if (ok) { LQ.ok++; award(5, 'letras'); } speak(q.l.ex.he); render('lquiz'); },
+  lnext: () => { LQ.i++; LQ.picked = null; if (LQ.i >= LQ.qs.length) checkAch(); render('lquiz'); },
+  labc: k => { LAB.c = +k; render('lab'); labCheck(); },
+  labv: k => { LAB.v = +k; render('lab'); labCheck(); },
+  phcat: c => { phCat = c; render('phrases'); },
+  fav: async id => { await Store.setFav(id, !S.prog.favs.includes(id)); checkAch(); render('phrases'); },
+  review: () => startReview(),
+  rpick: async k => { const q = RV.qs[RV.i]; RV.picked = +k; const ok = q.opts[+k] === q.it.pt; beep(ok); if (ok) { RV.ok++; await Store.removeReview(q.k); award(5, 'revisao'); if (!S.profile.stats?.reviewed) await Store.saveProfile({stats:{...(S.profile.stats || {}), reviewed:true}}); } render('review'); },
+  rnext: () => { RV.i++; RV.picked = null; if (RV.i >= RV.qs.length) checkAch(); render('review'); },
+  setg: v => { Store.saveProfile({gender_form:v}); render('profile'); },
+  setgoal: v => { Store.saveProfile({daily_goal_xp:+v}); render('profile'); },
+  narrset: () => { S.settings.narr = S.settings.narr === false; saveSettings(); render('profile'); },
+  sfx: () => { S.settings.sfx = !S.settings.sfx; saveSettings(); render('profile'); },
+  reset: () => { const b = document.querySelector('[data-act="reset"]'); if (b.dataset.sure) return Local.reset(); b.dataset.sure = '1'; b.textContent = 'Toca otra vez para confirmar'; b.style.background = 'var(--bad)'; b.style.color = '#fff'; },
+  logout: () => Supa.logout(),
+  entrar: async () => {
+    const em = (document.getElementById('em').value || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return render('entrar', 'Escribe un correo válido.');
+    const b = document.getElementById('entrarbtn'); b.disabled = true; b.textContent = 'Verificando…';
+    let ok = false; try { ok = await Acesso.check(em); } catch (e) { return render('entrar', 'Sin conexión en este momento. Intenta de nuevo en un ratico.'); }
+    if (!ok) return render('entrar', 'No encontramos un acceso activo con ese correo. Revisa que sea el mismo de la compra.');
+    Acesso.email = em; S.access = true; try { localStorage.removeItem('rses_guest'); } catch (e) {}
+    b.textContent = 'Buscando tu progreso…'; const tinha = S.profile.xp; await Nuvem.pull();
+    toast(S.profile.xp > tinha ? '¡Progreso recuperado! Bienvenido(a) de vuelta.' : '¡Acceso desbloqueado! Buen viaje.'); confetti(); goStart();
+  },
+  convidado: () => { try { localStorage.setItem('rses_guest', '1'); } catch (e) {} goStart(); },
+  trocaremail: async () => { if (Nuvem.ok()) { const ok = await Nuvem.push(); if (!ok) return toast('Sin conexión: conéctate a internet para guardar tu progreso antes de cambiar de correo.'); try { localStorage.removeItem(Local.key); } catch (e) {} S.profile = {...DEFAULT_PROFILE}; S.prog = {eps:{},letters:{},review:{},favs:[],ach:[],todayXp:0,todayDate:today()}; } Nuvem.status = 'off'; Acesso.email = ''; try { localStorage.removeItem('rses_acesso'); localStorage.removeItem('rses_guest'); } catch (e) {} S.access = false; S.epCache = {}; render('entrar'); },
+  checkaccess: async () => { if (EMAIL) return render('entrar'); try { await Supa.refreshAccess(); if (S.access) { toast('¡Acceso desbloqueado! Buen viaje.'); confetti(); render('home'); } else toast('Todavía no encontramos una compra con este correo. Puede tardar unos minutos.'); } catch (e) { toast('No se pudo verificar en este momento.'); } }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'closemodal' && b.classList.contains('modal') && e.target !== b) return; ACT[b.dataset.act]?.(b.dataset.arg, b, e); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { const id = document.activeElement?.id; if (id === 'email') ACT.sendotp(null, document.querySelector('[data-act="sendotp"]')); if (id === 'code') ACT.verify(null, document.querySelector('[data-act="verify"]')); if (id === 'obname') ACT.obname(); } if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.remove()); });
+
+/* ---------- início ---------- */
+async function boot(){
+  render('loading');
+  if (!CONFIG.demo) {
+    Supa.fromHash(); Supa.loadSess();
+    if (!Supa.sess) return render('login');
+    try { await Supa.load(); } catch (e) { if (e.message === 'sessao') return render('login'); return render('error', 'Sin conexión con el servidor. Revisa tu internet.'); }
+  } else await Local.load();
+  // link de acesso direto: rotashalom.online/app/?email=fulano@x.com entra sozinho
+  const qs = new URLSearchParams(location.search), linkEm = (qs.get('email') || qs.get('e') || '').trim().toLowerCase();
+  if (EMAIL && linkEm && linkEm !== Acesso.email) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    render('entrar'); const inp = document.getElementById('em'); if (inp) { inp.value = linkEm; return ACT.entrar(); }
+  }
+  if (EMAIL && !Acesso.email && !localStorage.getItem('rses_guest')) return render('entrar');
+  ob = {step:0, name:S.profile.display_name || undefined, gender:S.profile.onboarded ? S.profile.gender_form : undefined};
+  render(S.profile.onboarded ? 'home' : 'onboard');
+  if (S.profile.onboarded && S.profile.last_active_date && S.profile.last_active_date !== today() && S.profile.last_active_date !== dayBefore(today()) && S.profile.streak_current > 0) { S.profile.streak_current = 0; render('home'); }
+}
+boot();
+if ('serviceWorker' in navigator && (!CONFIG.demo || CONFIG.live)) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
