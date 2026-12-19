@@ -862,10 +862,7 @@ function vHero(){
   const h = D.hero, SC = h.scenes;
   const mq = (h.marquee || []).map(m => `<span>${he(m.w)}<small>${esc(m.pt)}</small></span>`).join('<i>✦</i>');
   return `<div class="heroWrap"><div class="logo rise">${mascot('')}Rota Shalom</div>
-  <div class="q1 rise"><div class="k">${esc(h.kicker)}</div><h1>${esc(h.title1)} <em>${esc(h.title2)}</em></h1>
-    <div class="q1card"><div class="q1t">Para empezar: ¿dónde quieres usar el hebreo primero?</div>
-    <div class="grid2 q1g">${D.scenarios.map((s, i) => `<button class="scen" data-a="scen" data-i="${i}" style="animation-delay:${.15 + i * .08}s">${scenArt(s.id)}<span>${esc(s.label)}</span></button>`).join('')}</div>
-    <div class="q1f">${I.playF}Episodio 1 gratis · unos 3 minutos · con voz en hebreo</div></div></div>
+  <div class="q1 rise"><div class="k">${esc(h.kicker)}</div><h1>${esc(h.title1)} <em>${esc(h.title2)}</em></h1></div>
   <div class="seein">Mira cómo es por dentro ${I.sound}</div>
   <div class="hero rise" id="hero" style="animation-delay:.1s">
     <div class="slides">${SC.map((s, k) => `<div class="slide${k ? '' : ' on'}">${HART[s.art]()}</div>`).join('')}</div>
@@ -877,7 +874,7 @@ function vHero(){
   </div>
   <div class="marquee"><div class="mq">${mq}<i>✦</i>${mq}<i>✦</i></div></div>
   <div class="heroTxt"><p class="rise" style="animation-delay:.3s">Aprende hebreo <em><span id="tw">${esc(SC[0].word)}</span></em>. ${esc(h.sub)}</p></div>
-  <button class="btn pulse" data-a="toq1">${esc(h.cta)} <span class="pl">${I.playF}</span></button>
+  <button class="btn pulse" data-a="startq">${esc(h.cta)} <span class="pl">${I.playF}</span></button>
   <p class="foot rise" style="animation-delay:.85s">Gratis · toma unos 3 minutos · funciona en el celular</p></div>`;
 }
 const SCENE_MS = 5600;
@@ -1070,6 +1067,7 @@ const A = {
   soundok: b => { addXP(5, b); setTimeout(next, 450); },
   scen: b => { S.scen = +b.dataset.i; preload(D.scenarios[S.scen].phrases.map(p => [p.he, 'f'])); b.classList.add('sel'); addXP(5, b);
     setTimeout(() => cur.phase === 'hero' ? go('pre', PRE.indexOf('scen') + 1) : next(), 550); },
+  startq: () => go('pre', PRE.indexOf('scen')),
   toq1: () => { const q = $('.q1card'); if (q) { q.scrollIntoView({behavior: 'smooth', block: 'center'}); q.classList.remove('flash'); void q.offsetWidth; q.classList.add('flash'); } },
   char: b => { const c = D.chars[+b.dataset.i]; document.querySelectorAll('.ch').forEach(x => x.classList.remove('playing')); b.classList.add('playing'); speak(c.he, c.v, $('#slow') && $('#slow').checked); setTimeout(() => b.classList.remove('playing'), 1800); },
   level: b => { S.level = +b.dataset.i; b.classList.add('ok'); addXP(5, b); setTimeout(next, 500); },
